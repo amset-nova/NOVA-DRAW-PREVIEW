@@ -1,0 +1,507 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NOVA DRAW STUDIO 02</title>
+<style>
+:root{--bg:#08111d;--panel:#101d2c;--line:#29415b;--txt:#eaf3ff;--cyan:#19d8ee;--violet:#9b79ff;--red:#ff667c;--green:#42dfa0}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--txt);font-family:Arial,sans-serif}
+header{padding:15px;background:#0d1928;border-bottom:1px solid var(--line)}
+h1{font-size:19px;margin:0}
+header small{color:var(--cyan)}
+main{padding:12px;max-width:1100px;margin:auto}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px;margin-bottom:12px}
+h2{font-size:14px;color:var(--cyan);margin:0 0 12px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:end}
+.field{flex:1;min-width:100px}
+label{display:block;color:#91a7bf;font-size:11px;margin-bottom:5px}
+input,select,button{width:100%;padding:10px;background:#0a1523;color:var(--txt);border:1px solid var(--line);border-radius:6px;font-size:14px}
+button{width:auto;cursor:pointer;font-weight:bold;background:#142438}
+button.active,button.primary{border-color:var(--cyan);color:var(--cyan);background:#123044}
+button.danger{border-color:var(--red);color:var(--red)}
+#canvasWrap{height:420px;width:100%;background:#091522;border:1px solid #53708c;border-radius:8px;overflow:hidden;touch-action:none}
+canvas{width:100%;height:100%;display:block;touch-action:none}
+#status{padding:10px 0;color:var(--green);font-size:12px;min-height:30px}
+.note{font-size:11px;color:#91a7bf;line-height:1.5}
+.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.stat{background:#0a1523;padding:10px;border:1px solid var(--line);border-radius:7px}
+.stat small{display:block;color:#91a7bf;font-size:11px}
+.stat strong{display:block;margin-top:5px;font-size:16px}
+#pointsList,#diagnostic{font-size:12px;line-height:1.8;overflow-wrap:anywhere}
+</style>
+</head>
+<body>
+<header>
+<h1>NOVA DRAW STUDIO <small>02 · BÊTA</small></h1>
+<div class="note">Dessin technique 2D · Géométrie interne en millimètres</div>
+</header>
+
+<main>
+<section class="panel">
+<h2>DOCUMENT</h2>
+<div class="row">
+<div class="field" style="flex:2">
+<label>Nom du plan</label>
+<input id="docName" value="Nouveau chantier">
+</div>
+<div class="field">
+<label>Unité d'affichage</label>
+<select id="unit">
+<option value="mm">Millimètres</option>
+<option value="cm">Centimètres</option>
+<option value="m" selected>Mètres</option>
+</select>
+</div>
+</div>
+</section>
+
+<section class="panel">
+<h2>ZONE DE DESSIN</h2>
+<div id="canvasWrap"><canvas id="drawing"></canvas></div>
+<div id="status">Initialisation...</div>
+<div class="row">
+<button id="modeDraw" class="active">Dessiner</button>
+<button id="modeSelect">Sélectionner</button>
+<button id="closeRoom">Fermer la pièce</button>
+<button id="undo">Annuler point</button>
+<button id="clear" class="danger">Effacer</button>
+</div>
+<div class="row" style="margin-top:8px">
+<button id="zoomOut">− Zoom</button>
+<button id="zoomIn">+ Zoom</button>
+<button id="center">Recentrer</button>
+<button id="gridToggle" class="active">Grille ON</button>
+<button id="snapToggle" class="active">Accrochage ON</button>
+</div>
+<p class="note">Dessiner : touche le plan pour ajouter des sommets. Sélectionner : touche un sommet puis déplace-le. La grille et l'accrochage peuvent être désactivés.</p>
+</section>
+
+<section class="panel">
+<h2>SAISIE DE COORDONNÉES</h2>
+<div class="row">
+<div class="field">
+<label>Coordonnée X</label>
+<input id="coordX" type="number" step="any" placeholder="Ex : 5.250">
+</div>
+<div class="field">
+<label>Coordonnée Y</label>
+<input id="coordY" type="number" step="any" placeholder="Ex : 3.400">
+</div>
+<button id="addCoordinate">Ajouter sommet</button>
+<button id="moveCoordinate">Modifier sélection</button>
+</div>
+<p class="note">Les coordonnées sont saisies dans l'unité d'affichage choisie.</p>
+</section>
+
+<section class="panel">
+<h2>RÉGLAGES DE GRILLE</h2>
+<div class="row">
+<div class="field">
+<label>Espacement</label>
+<input id="gridStep" type="number" value="100" min="1">
+</div>
+<div class="field">
+<label>Unité</label>
+<select id="gridUnit">
+<option value="mm">mm</option>
+<option value="cm">cm</option>
+<option value="m" selected>m</option>
+</select>
+</div>
+</div>
+</section>
+
+<section class="panel">
+<h2>PARAMÉTRAGE DES MURS</h2>
+<div class="row">
+ <div class="field"><label>Mur à modifier</label><select id="dimensionWall"><option value="">Ferme d'abord la pièce</option></select></div>
+ <div class="field"><label>Nouvelle longueur (mm)</label><input id="dimensionLength" type="number" min="1" step="1" placeholder="Ex : 4250"></div>
+ <button id="applyWallDimension">Appliquer la cote</button>
+</div>
+<p class="note">Le premier sommet du mur reste fixe. NOVA conserve son orientation et contrôle les contraintes avant d'accepter la modification.</p>
+</section>
+
+<section class="panel">
+<h2>MESURES</h2>
+<div class="stats">
+<div class="stat"><small>Sommets</small><strong id="vertexCount">0</strong></div>
+<div class="stat"><small>Surface</small><strong id="area">—</strong></div>
+<div class="stat"><small>Périmètre</small><strong id="perimeter">—</strong></div>
+<div class="stat"><small>État géométrique</small><strong id="geometryState">En cours</strong></div>
+</div>
+</section>
+
+<section class="panel">
+<h2>COORDONNÉES DES SOMMETS</h2>
+<div id="pointsList">Aucun sommet.</div>
+</section>
+
+<section class="panel">
+<h2>DIAGNOSTIC DES MOTEURS</h2>
+<div id="diagnostic">Vérification...</div>
+</section>
+</main>
+
+<script src="./nova-geometry.js"></script>
+<script src="./nova-dimensions.js"></script>
+<script src="./nova-draw-parametric.js"></script>
+<script>
+(function(){
+"use strict";
+
+const $=id=>document.getElementById(id);
+const canvas=$("drawing");
+const ctx=canvas.getContext("2d");
+const wrap=$("canvasWrap");
+const G=window.NOVA_GEOMETRY;
+const D=window.NOVA_DIMENSIONS;
+const P=window.NOVA_DRAW_PARAMETRIC;
+
+let points=[];
+let parametricRoom=null;
+let selectedWall=0;
+let closed=false;
+let selected=-1;
+let mode="draw";
+let zoom=0.12;
+let ox=65,oy=330;
+let showGrid=true,snap=true;
+let width=0,height=0,dpr=1;
+let dragging=false,panning=false,last=null;
+
+function status(s,error){
+ $("status").textContent=s;
+ $("status").style.color=error?"#ff667c":"#42dfa0";
+}
+function unit(){return $("unit").value;}
+function toMm(v,u){
+ if(!D)return Number(v);
+ return D.convertToMm(Number(v),u||unit());
+}
+function fromMm(v){
+ if(!D)return Number(v);
+ return D.convertFromMm(v,unit());
+}
+function fmt(v,u){
+ const target=u||unit();
+ const n=D?D.convertFromMm(v,target):v;
+ return Number(n).toFixed(2)+" "+target;
+}
+function worldToScreen(p){
+ return {x:ox+p.x*zoom,y:oy-p.y*zoom};
+}
+function screenToWorld(x,y){
+ return {x:(x-ox)/zoom,y:(oy-y)/zoom};
+}
+function resize(){
+ const r=wrap.getBoundingClientRect();
+ width=r.width;height=r.height;
+ dpr=window.devicePixelRatio||1;
+ canvas.width=Math.round(width*dpr);
+ canvas.height=Math.round(height*dpr);
+ ctx.setTransform(dpr,0,0,dpr,0,0);
+ render();
+}
+function drawGrid(){
+ if(!showGrid)return;
+ let step=toMm(Number($("gridStep").value),$("gridUnit").value);
+ if(!Number.isFinite(step)||step<=0)return;
+ let spacing=step;
+ while(spacing*zoom<24)spacing*=2;
+ while(spacing*zoom>100)spacing/=2;
+ if(spacing*zoom<3)return;
+
+ const left=-ox/zoom,right=(width-ox)/zoom;
+ const bottom=(oy-height)/zoom,top=oy/zoom;
+ ctx.beginPath();
+ ctx.strokeStyle="#29415b";
+ ctx.lineWidth=1;
+ for(let x=Math.floor(left/spacing)*spacing;x<=right;x+=spacing){
+  let sx=ox+x*zoom;
+  ctx.moveTo(sx,0);ctx.lineTo(sx,height);
+ }
+ for(let y=Math.floor(bottom/spacing)*spacing;y<=top;y+=spacing){
+  let sy=oy-y*zoom;
+  ctx.moveTo(0,sy);ctx.lineTo(width,sy);
+ }
+ ctx.stroke();
+
+ ctx.beginPath();
+ ctx.strokeStyle="#66829d";
+ ctx.moveTo(ox,0);ctx.lineTo(ox,height);
+ ctx.moveTo(0,oy);ctx.lineTo(width,oy);
+ ctx.stroke();
+}
+function drawDimensions(){
+ if(!G||points.length<2)return;
+ let count=closed?points.length:points.length-1;
+ ctx.font="11px Arial";
+ ctx.fillStyle="#f5c96b";
+ for(let i=0;i<count;i++){
+  const a=points[i],b=points[(i+1)%points.length];
+  const sa=worldToScreen(a),sb=worldToScreen(b);
+  const length=G.distance(a,b);
+  ctx.fillText(fmt(length), (sa.x+sb.x)/2+5,(sa.y+sb.y)/2-7);
+ }
+}
+function drawPoints(){
+ if(!points.length)return;
+ ctx.beginPath();
+ points.forEach((p,i)=>{
+  const s=worldToScreen(p);
+  if(i===0)ctx.moveTo(s.x,s.y);else ctx.lineTo(s.x,s.y);
+ });
+ if(closed){ctx.closePath();ctx.fillStyle="rgba(25,216,238,.10)";ctx.fill();}
+ ctx.strokeStyle=closed?"#19d8ee":"#9b79ff";
+ ctx.lineWidth=2;ctx.stroke();
+
+ points.forEach((p,i)=>{
+  const s=worldToScreen(p);
+  ctx.beginPath();ctx.arc(s.x,s.y,i===selected?7:5,0,Math.PI*2);
+  ctx.fillStyle=i===selected?"#9b79ff":"#19d8ee";
+  ctx.fill();ctx.strokeStyle="#fff";ctx.lineWidth=1.5;ctx.stroke();
+  ctx.fillStyle="#fff";ctx.font="11px Arial";
+  ctx.fillText("P"+(i+1),s.x+9,s.y-9);
+ });
+ drawDimensions();
+}
+function validation(){
+ if(points.length<3)return {valid:false,errors:["Trois sommets minimum."]};
+ if(!G)return {valid:false,errors:["Moteur géométrique absent."]};
+ return G.validatePolygon(points);
+}
+function updatePanels(){
+ $("vertexCount").textContent=points.length;
+ const wallSelect=$("dimensionWall");
+ if(wallSelect){
+  if(closed&&points.length>=3){
+   if(selectedWall>=points.length)selectedWall=0;
+   wallSelect.innerHTML=points.map((p,i)=>{
+    const q=points[(i+1)%points.length];
+    const length=Math.hypot(q.x-p.x,q.y-p.y);
+    return '<option value="'+i+'">Mur '+(i+1)+' · '+fmt(length,"mm")+'</option>';
+   }).join("");
+   wallSelect.value=String(selectedWall);
+  }else{
+   wallSelect.innerHTML='<option value="">Ferme d\'abord la pièce</option>';
+  }
+ }
+ const state=$("geometryState");
+ if(!closed){
+  $("area").textContent="—";
+  $("perimeter").textContent="—";
+  state.textContent="En cours";
+  state.style.color="#91a7bf";
+ }else{
+  const v=validation();
+  if(v.valid){
+   const a=G.analyzePolygon(points);
+   $("area").textContent=Number(a.areaM2).toFixed(3)+" m²";
+   $("perimeter").textContent=fmt(a.perimeterMm);
+   state.textContent="Valide";
+   state.style.color="#42dfa0";
+  }else{
+   $("area").textContent="—";
+   $("perimeter").textContent="—";
+   state.textContent="Invalide";
+   state.style.color="#ff667c";
+  }
+ }
+ $("pointsList").innerHTML=points.length?points.map((p,i)=>
+  "P"+(i+1)+" : X "+fromMm(p.x).toFixed(3)+" "+unit()+
+  " · Y "+fromMm(p.y).toFixed(3)+" "+unit()+
+  (i===selected?" · sélectionné":"")
+ ).join("<br>"):"Aucun sommet.";
+}
+function render(){
+ if(!ctx||!width||!height)return;
+ ctx.clearRect(0,0,width,height);
+ ctx.fillStyle="#091522";ctx.fillRect(0,0,width,height);
+ drawGrid();drawPoints();updatePanels();
+}
+function addPoint(x,y){
+ if(closed){status("La pièce est fermée. Efface ou annule un point.",true);return;}
+ if(!Number.isFinite(x)||!Number.isFinite(y)){status("Coordonnées invalides.",true);return;}
+ if(snap){
+  const step=toMm(Number($("gridStep").value),$("gridUnit").value);
+  if(step>0){x=Math.round(x/step)*step;y=Math.round(y/step)*step;}
+ }
+ points.push({x,y});selected=points.length-1;parametricRoom=null;
+ status("Sommet P"+points.length+" ajouté.");render();
+}
+function closePolygon(){
+ if(points.length<3){status("Trois sommets minimum pour fermer la pièce.",true);return;}
+ const v=validation();
+ if(!v.valid){
+  status((v.errors||["Géométrie invalide."]).join(" · "),true);
+  return;
+ }
+ if(!P){status("Moteur paramétrique absent : fermeture non paramétrable.",true);return;}
+ try{
+  parametricRoom=P.createRoom(points.map((p,i)=>({id:"P"+(i+1),x:p.x,y:p.y})),{name:"Pièce NOVA DRAW"});
+ }catch(error){status("Le moteur paramétrique refuse ce contour : "+error.message,true);return;}
+ closed=true;selected=-1;selectedWall=0;
+ status("Pièce fermée : géométrie validée et paramétrable.");
+ render();
+}
+function nearest(x,y,hitRadius){
+ let found=-1,best=Number.isFinite(hitRadius)?hitRadius:20;
+ points.forEach((p,i)=>{
+  const s=worldToScreen(p),d=Math.hypot(s.x-x,s.y-y);
+  if(d<best){best=d;found=i;}
+ });
+ return found;
+}
+function pos(e){
+ const r=canvas.getBoundingClientRect();
+ return {x:e.clientX-r.left,y:e.clientY-r.top};
+}
+let activePointerId=null;
+canvas.addEventListener("pointerdown",e=>{
+ e.preventDefault();
+ if(activePointerId!==null)return;
+ activePointerId=e.pointerId;
+ const p=pos(e);
+ try{canvas.setPointerCapture(e.pointerId);}catch(err){}
+ last=p;
+ if(e.button===1||e.button===2){panning=true;return;}
+ if(mode==="draw"){
+  const w=screenToWorld(p.x,p.y);
+  addPoint(w.x,w.y);
+  last=null;
+  return;
+ }
+ // Une zone de prise plus large rend la sélection fiable au doigt.
+ const hitRadius=e.pointerType==="touch"?36:20;
+ selected=nearest(p.x,p.y,hitRadius);
+ if(selected>=0){
+  dragging=true;
+  status("Sommet P"+(selected+1)+" sélectionné. Déplace-le pour le repositionner.");
+ }else{
+  last=null;
+  status("Aucun sommet à cet endroit. Approche-toi d'un point pour le sélectionner.",true);
+ }
+ render();
+});
+canvas.addEventListener("pointermove",e=>{
+ if(activePointerId!==e.pointerId)return;
+ if(!last&&!dragging&&!panning)return;
+ e.preventDefault();
+ const p=pos(e);
+ if(panning){
+  ox+=p.x-last.x;oy+=p.y-last.y;last=p;render();return;
+ }
+ if(dragging&&selected>=0){
+  const w=screenToWorld(p.x,p.y);
+  let x=w.x,y=w.y;
+  if(snap){
+   const step=toMm(Number($("gridStep").value),$("gridUnit").value);
+   if(Number.isFinite(step)&&step>0){
+    x=Math.round(x/step)*step;
+    y=Math.round(y/step)*step;
+   }
+  }
+  points[selected]={x,y};
+  closed=false;parametricRoom=null;
+  render();
+ }
+});
+function stop(e){
+ if(activePointerId!==null&&e.pointerId!==activePointerId)return;
+ dragging=false;
+ panning=false;
+ last=null;
+ activePointerId=null;
+}
+canvas.addEventListener("pointerup",stop);
+canvas.addEventListener("pointercancel",stop);
+canvas.addEventListener("lostpointercapture",stop);
+canvas.addEventListener("contextmenu",e=>e.preventDefault());
+
+$("modeDraw").onclick=()=>{
+ mode="draw";$("modeDraw").classList.add("active");
+ $("modeSelect").classList.remove("active");status("Mode dessin activé.");
+};
+$("modeSelect").onclick=()=>{
+ mode="select";$("modeSelect").classList.add("active");
+ $("modeDraw").classList.remove("active");status("Mode sélection activé.");
+};
+$("closeRoom").onclick=closePolygon;
+$("undo").onclick=()=>{
+ if(points.length){points.pop();closed=false;selected=-1;render();status("Dernier point annulé.");}
+};
+$("clear").onclick=()=>{
+ points=[];closed=false;selected=-1;parametricRoom=null;selectedWall=0;render();status("Dessin effacé.");
+};
+$("zoomIn").onclick=()=>{zoom=Math.min(zoom*1.25,2);render();};
+$("zoomOut").onclick=()=>{zoom=Math.max(zoom/1.25,.003);render();};
+$("center").onclick=()=>{zoom=.12;ox=65;oy=height-65;render();};
+$("gridToggle").onclick=()=>{
+ showGrid=!showGrid;
+ $("gridToggle").textContent=showGrid?"Grille ON":"Grille OFF";
+ $("gridToggle").classList.toggle("active",showGrid);render();
+};
+$("snapToggle").onclick=()=>{
+ snap=!snap;
+ $("snapToggle").textContent=snap?"Accrochage ON":"Accrochage OFF";
+ $("snapToggle").classList.toggle("active",snap);
+};
+$("addCoordinate").onclick=()=>{
+ if($("coordX").value===""||$("coordY").value===""){status("Renseigne X et Y.",true);return;}
+ addPoint(toMm($("coordX").value),toMm($("coordY").value));
+};
+$("moveCoordinate").onclick=()=>{
+ if(selected<0){status("Sélectionne un sommet d'abord.",true);return;}
+ if($("coordX").value===""||$("coordY").value===""){status("Renseigne X et Y.",true);return;}
+ points[selected]={x:toMm($("coordX").value),y:toMm($("coordY").value)};
+ closed=false;parametricRoom=null;render();status("Coordonnées modifiées.");
+};
+$("dimensionWall").onchange=()=>{
+ const value=Number($("dimensionWall").value);
+ if(Number.isInteger(value))selectedWall=value;
+ if(closed&&points.length>=3){
+  const a=points[selectedWall],b=points[(selectedWall+1)%points.length];
+  $("dimensionLength").value=Math.round(Math.hypot(b.x-a.x,b.y-a.y));
+ }
+};
+$("applyWallDimension").onclick=()=>{
+ if(!P||!closed||!parametricRoom){status("Ferme une pièce valide avant de modifier une cote.",true);return;}
+ const value=Number($("dimensionLength").value);
+ if(!Number.isFinite(value)||value<=0){status("Saisis une longueur positive en millimètres.",true);return;}
+ try{
+  parametricRoom=P.setPolygonWallLength(parametricRoom,selectedWall,value);
+  points=parametricRoom.vertices.map(p=>({x:p.x,y:p.y}));
+  selected=-1;render();
+  status("Cote du mur "+(selectedWall+1)+" appliquée : "+value+" mm.");
+ }catch(error){status(error.message,true);}
+};
+$("unit").onchange=render;
+$("gridStep").onchange=render;
+$("gridUnit").onchange=render;
+
+function diagnostic(){
+ const g=G?"NOVA GEOMETRY chargé":"NOVA GEOMETRY ABSENT";
+ const d=D?"NOVA DIMENSIONS chargé":"NOVA DIMENSIONS ABSENT";
+ const p=P?"NOVA DRAW PARAMÉTRIQUE chargé":"NOVA DRAW PARAMÉTRIQUE ABSENT";
+ $("diagnostic").textContent=g+" · "+d+" · "+p;
+ $("diagnostic").style.color=G&&D&&P?"#42dfa0":"#ff667c";
+ if(!G||!D||!P)status("Un moteur manque. Vérifie les fichiers JavaScript.",true);
+ else status("NOVA DRAW STUDIO initialisé.");
+}
+
+window.addEventListener("error",e=>{
+ $("diagnostic").textContent="Erreur JavaScript : "+e.message;
+ $("diagnostic").style.color="#ff667c";
+});
+
+window.addEventListener("resize",resize);
+resize();
+diagnostic();
+
+})();
+</script>
+</body>
+</html>
