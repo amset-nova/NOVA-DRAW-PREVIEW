@@ -240,7 +240,7 @@ function drawDimensions(){
   ctx.font="11px Arial";const mw=ctx.measureText(measure).width,boxW=Math.max(tw,mw)+14;
   ctx.fillStyle=active?"rgba(155,121,255,.94)":"rgba(8,17,29,.92)";
   ctx.strokeStyle=active?"#19d8ee":"#53708c";ctx.lineWidth=1;
-  ctx.beginPath();ctx.roundRect(mx-boxW/2,my-20,boxW,34,5);ctx.fill();ctx.stroke();
+  ctx.fillRect(mx-boxW/2,my-20,boxW,34);ctx.strokeRect(mx-boxW/2,my-20,boxW,34);
   ctx.fillStyle="#fff";ctx.font="bold 10px Arial";ctx.fillText(title,mx,my-11);
   ctx.fillStyle="#f5c96b";ctx.font="11px Arial";ctx.fillText(measure,mx,my+3);
  }
@@ -450,12 +450,12 @@ canvas.addEventListener("lostpointercapture",cancelGesture);
 canvas.addEventListener("contextmenu",e=>e.preventDefault());
 
 $("modeDraw").onclick=()=>{
- mode="draw";$("modeDraw").classList.add("active");
- $("modeSelect").classList.remove("active");status("Mode dessin activé.");
+ mode="draw";selectedWall=-1;$("modeDraw").classList.add("active");
+ $("modeSelect").classList.remove("active");status("Mode dessin activé : un tap ajoute un point, un glissement déplace le plan.");render();
 };
 $("modeSelect").onclick=()=>{
  mode="select";$("modeSelect").classList.add("active");
- $("modeDraw").classList.remove("active");status("Mode sélection activé.");
+ $("modeDraw").classList.remove("active");status("Mode sélection : touche un sommet pour le déplacer ou un mur pour modifier sa cote.");
 };
 $("closeRoom").onclick=closePolygon;
 $("undo").onclick=()=>{
