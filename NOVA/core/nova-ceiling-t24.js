@@ -1,14 +1,16 @@
-/* NOVA BTP — MOTEUR GÉOMÉTRIQUE DE PRÉ-IMPLANTATION T24 0.3.0
+/* NOVA BTP — MOTEUR GÉOMÉTRIQUE DE PRÉ-IMPLANTATION T24 0.3.1
    Unité interne : mm. Dépendance : NOVA_GEOMETRY.
    Intersection réelle du contour avec chaque module par triangulation + clipping.
    Ossature/suspentes/charges restent soumises aux règles du système fabricant validé. */
 (function(global){
 "use strict";
-const VERSION="0.3.0", EPS=1e-7, AREA_EPS=1e-4, MODULE=600;
+const VERSION="0.3.1", EPS=1e-7, AREA_EPS=1e-4, MODULE=600;
+// Budgets de ressources (pas des limites physiques ni des prescriptions fabricant).
+const MAX_VERTICES=512, MAX_CELLS=20000, MAX_WORK=2000000;
 const num=(v,n)=>{const x=Number(v);if(!Number.isFinite(x))throw new Error((n||"Valeur")+" invalide.");return x;};
 function geometry(){if(!global.NOVA_GEOMETRY||typeof global.NOVA_GEOMETRY.validatePolygon!=="function")throw new Error("Charger NOVA GEOMETRY avant NOVA T24.");return global.NOVA_GEOMETRY;}
-function cross(a,b,c){return(b.x-a.x)*(c.y-a.y)-(b.y-a.y)*(c.x-a.x);}
-function signedArea(poly){let s=0;for(let i=0;i<poly.length;i++){const a=poly[i],b=poly[(i+1)%poly.length];s+=a.x*b.y-b.x*a.y;}return s/2;}
+function cross(a,b,c){return geometry().cross(a,b,c);}
+function signedArea(poly){return geometry().signedArea(poly);}
 function area(poly){return poly.length<3?0:Math.abs(signedArea(poly));}
 function rotate(p,o,a){const x=p.x-o.x,y=p.y-o.y,c=Math.cos(a),s=Math.sin(a);return{x:x*c+y*s,y:-x*s+y*c};}
 function unrotate(p,o,a){const c=Math.cos(a),s=Math.sin(a);return{x:o.x+p.x*c-p.y*s,y:o.y+p.x*s+p.y*c};}
@@ -132,10 +134,11 @@ function mergeFragments(fragments){
 function calculateModuleGrid(input,options){
  const G=geometry(),opts=options||{};
  if(!Array.isArray(input)||input.length<3)throw new Error("La pièce doit avoir au moins trois sommets.");
+ if(input.length>MAX_VERTICES)throw new Error("Budget de calcul T24 dépassé : trop de sommets.");
  const room=input.map((p,i)=>({x:num(p.x,"X sommet "+(i+1)),y:num(p.y,"Y sommet "+(i+1))}));
- const check=G.validatePolygon(room);if(!check.valid)throw new Error("Contour invalide : "+(check.errors||[]).join(" / "));
+ const check=G.analyzePolygon(room);if(!check.valid)throw new Error("Contour invalide : "+(check.errors||[]).join(" / "));
  const polygon=check.points.map(p=>({x:p.x,y:p.y}));
- const rot=num(opts.rotationDeg==null?0:opts.rotationDeg,"Orientation"),angle=rot*Math.PI/180,oIn=opts.originMm||{x:0,y:0};
+ const rot=num(opts.rotationDeg==null?0:opts.rotationDeg,"Orientation"),angle=(rot%360)*Math.PI/180,oIn=opts.originMm||polygon[0];
  const origin={x:num(oIn.x,"Origine X"),y:num(oIn.y,"Origine Y")};
  const w=num(opts.moduleWidthMm==null?MODULE:opts.moduleWidthMm,"Module largeur"),h=num(opts.moduleHeightMm==null?MODULE:opts.moduleHeightMm,"Module hauteur");
  const tileOrientation=String(opts.tileOrientation||(w===h?"square":"long-axis-x"));
@@ -144,9 +147,15 @@ function calculateModuleGrid(input,options){
  if(tileOrientation==="square"&&Math.abs(w-h)>EPS)throw new Error("Le sens carré exige un module de dimensions identiques.");
  if(tileOrientation==="long-axis-x"&&w<=h)throw new Error("Le grand côté de la dalle doit être dans l’axe local X.");
  if(tileOrientation==="long-axis-y"&&h<=w)throw new Error("Le grand côté de la dalle doit être dans l’axe local Y.");
- const local=polygon.map(p=>rotate(p,origin,angle)),b=bounds(local),triangles=triangulate(local);
+ const local=polygon.map(p=>rotate(p,origin,angle));
+ if(local.some(p=>!Number.isFinite(p.x)||!Number.isFinite(p.y)))throw new Error("Coordonnées de trame non représentables.");
+ const b=bounds(local);
  const sx=centeredStart(b.minX,b.maxX,w),sy=centeredStart(b.minY,b.maxY,h);
  const ix0=Math.floor((b.minX-sx)/w),ix1=Math.ceil((b.maxX-sx)/w)-1,iy0=Math.floor((b.minY-sy)/h),iy1=Math.ceil((b.maxY-sy)/h)-1;
+ const columns=ix1-ix0+1,rows=iy1-iy0+1,candidateCells=columns*rows;
+ if(![ix0,ix1,iy0,iy1,columns,rows].every(Number.isSafeInteger)||columns<=0||rows<=0||!Number.isSafeInteger(candidateCells)||candidateCells>MAX_CELLS||candidateCells*polygon.length>MAX_WORK)throw new Error("Budget de calcul T24 dépassé : réduire le périmètre ou choisir un module adapté.");
+ if(!Number.isFinite(w*h)||w*h<=AREA_EPS)throw new Error("Surface de module non représentable.");
+ const triangles=triangulate(local);
  const cells=[];let full=0,cut=0,cutArea=0;
  for(let y=iy0;y<=iy1;y++)for(let x=ix0;x<=ix1;x++){
   const r={minX:sx+x*w,minY:sy+y*h,maxX:sx+(x+1)*w,maxY:sy+(y+1)*h},fragments=[];let covered=0;
@@ -169,13 +178,14 @@ function calculateModuleGrid(input,options){
   if(isFull)full++;else{cut++;cutArea+=Math.max(0,cellArea-covered);}
  }
  const roomArea=area(local),coveredArea=cells.reduce((s,c)=>s+c.coveredAreaMm2,0);
- if(Math.abs(roomArea-coveredArea)>Math.max(1,roomArea*1e-7))throw new Error("Contrôle de surface du calepinage échoué : relancer avec un contour vérifié.");
+ if(![roomArea,coveredArea,cutArea].every(Number.isFinite)||Math.abs(roomArea-check.areaMm2)>Math.max(AREA_EPS,check.areaMm2*1e-7)||Math.abs(check.areaMm2-coveredArea)>Math.max(AREA_EPS,check.areaMm2*1e-7))throw new Error("Contrôle de surface du calepinage échoué : relancer avec un contour vérifié.");
  return{system:"T24",version:VERSION,unit:"mm",rotationDeg:rot,originMm:origin,module:{widthMm:w,heightMm:h,tileOrientation,longAxis:tileOrientation==="long-axis-y"?"local-y":tileOrientation==="long-axis-x"?"local-x":"both"},
   grid:{startXLocalMm:sx,startYLocalMm:sy},boundsLocalMm:b,
   quantities:{modulePositions:cells.length,fullModules:full,cutModules:cut,roomAreaMm2:roomArea,coveredAreaMm2:coveredArea,outsideRoomAreaMm2:cutArea,intersectionFragmentsAvailable:true,exactCutShapesAvailable:true},
   cells,validation:{roomContour:"valid",triangulation:"valid",moduleIntersection:"validated_by_area",manufacturerRules:"pending",hangerLayout:"not_calculated",anchors:"not_calculated",loads:"not_calculated",perimeterTrim:"not_calculated",profileCutList:"not_calculated"},
   warnings:["Les contours de chaque cellule sont fusionnés et contrôlés par conservation de surface ; les formes multiples sont conservées en contours séparés.","Le calepinage de modules ne constitue pas un plan d'ossature ni une validation de charge fabricant."]};
 }
+const SPACING_KEYS=["mainRunnerSpacingMm","crossTee1200SpacingMm","crossTee600SpacingMm","hangerMaxSpacingMm","hangerFirstDistanceMm","perimeterFixingSpacingMm"];
 function createManufacturerProfile(input){
  const p=input||{},optional=k=>p[k]==null?null:num(p[k],k),tw=optional("tileWidthMm"),th=optional("tileHeightMm");
  const profile={id:String(p.id||""),manufacturer:String(p.manufacturer||""),productLine:String(p.productLine||""),system:"T24",
@@ -183,13 +193,18 @@ function createManufacturerProfile(input){
   mainRunnerSpacingMm:optional("mainRunnerSpacingMm"),crossTee1200SpacingMm:optional("crossTee1200SpacingMm"),crossTee600SpacingMm:optional("crossTee600SpacingMm"),
   hangerMaxSpacingMm:optional("hangerMaxSpacingMm"),hangerFirstDistanceMm:optional("hangerFirstDistanceMm"),perimeterFixingSpacingMm:optional("perimeterFixingSpacingMm"),
   sourceReference:String(p.sourceReference||""),sourceDate:String(p.sourceDate||""),validated:p.validated===true};
- if(profile.tileWidthMm<=0||profile.tileHeightMm<=0)throw new Error("Format de dalle invalide.");return profile;
+ if(profile.tileWidthMm<=0||profile.tileHeightMm<=0)throw new Error("Format de dalle invalide.");
+ for(const k of SPACING_KEYS)if(profile[k]!==null&&profile[k]<=0)throw new Error("Espacement fabricant non positif : "+k);
+ return profile;
 }
 function validateManufacturerProfile(p){
  if(!p||p.system!=="T24")throw new Error("Profil fabricant T24 requis.");
  const keys=["manufacturer","productLine","mainRunnerSpacingMm","crossTee1200SpacingMm","crossTee600SpacingMm","hangerMaxSpacingMm","hangerFirstDistanceMm","perimeterFixingSpacingMm","sourceReference"];
  const missing=keys.filter(k=>p[k]===null||p[k]===undefined||p[k]==="");
- return{valid:missing.length===0&&p.validated===true,missing,requiresSourceValidation:p.validated!==true};
+ const invalid=SPACING_KEYS.filter(k=>p[k]!=null&&(!Number.isFinite(p[k])||p[k]<=0));
+ for(const k of ["manufacturer","productLine","sourceReference"])if(typeof p[k]!=="string"||!p[k].trim())invalid.push(k);
+ for(const k of ["tileWidthMm","tileHeightMm"])if(!Number.isFinite(p[k])||p[k]<=0)invalid.push(k);
+ return{valid:missing.length===0&&invalid.length===0&&p.validated===true,missing,invalid,requiresSourceValidation:p.validated!==true};
 }
 global.NOVA_CEILING_T24={version:VERSION,system:"T24",nominal:{moduleMm:MODULE,crossTeeLengthsMm:[1200,600]},calculateModuleGrid,createManufacturerProfile,validateManufacturerProfile};
 console.info("NOVA CEILING T24 "+VERSION+" chargé.");
