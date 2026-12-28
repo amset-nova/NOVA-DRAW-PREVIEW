@@ -66,6 +66,7 @@ canvas{width:100%;height:100%;display:block;touch-action:none}
 <button id="modeDraw" class="active">Dessiner</button>
 <button id="modeSelect">Sélectionner</button>
 <button id="closeRoom">Fermer la pièce</button>
+<button id="calculateT24" class="primary">Calculer le calepinage T24 →</button>
 <button id="undo">Annuler point</button>
 <button id="clear" class="danger">Effacer</button>
 </div>
@@ -115,16 +116,6 @@ canvas{width:100%;height:100%;display:block;touch-action:none}
 </section>
 
 <section class="panel">
-<h2>PARAMÉTRAGE DES MURS</h2>
-<div class="row">
- <div class="field"><label>Mur à modifier</label><select id="dimensionWall"><option value="">Ferme d'abord la pièce</option></select></div>
- <div class="field"><label>Nouvelle longueur (mm)</label><input id="dimensionLength" type="number" min="1" step="1" placeholder="Ex : 4250"></div>
- <button id="applyWallDimension">Appliquer la cote</button>
-</div>
-<p class="note">Le premier sommet du mur reste fixe. NOVA conserve son orientation et contrôle les contraintes avant d'accepter la modification.</p>
-</section>
-
-<section class="panel">
 <h2>MESURES</h2>
 <div class="stats">
 <div class="stat"><small>Sommets</small><strong id="vertexCount">0</strong></div>
@@ -147,7 +138,6 @@ canvas{width:100%;height:100%;display:block;touch-action:none}
 
 <script src="./nova-geometry.js"></script>
 <script src="./nova-dimensions.js"></script>
-<script src="./nova-draw-parametric.js"></script>
 <script>
 (function(){
 "use strict";
@@ -158,11 +148,8 @@ const ctx=canvas.getContext("2d");
 const wrap=$("canvasWrap");
 const G=window.NOVA_GEOMETRY;
 const D=window.NOVA_DIMENSIONS;
-const P=window.NOVA_DRAW_PARAMETRIC;
 
 let points=[];
-let parametricRoom=null;
-let selectedWall=0;
 let closed=false;
 let selected=-1;
 let mode="draw";
@@ -275,20 +262,6 @@ function validation(){
 }
 function updatePanels(){
  $("vertexCount").textContent=points.length;
- const wallSelect=$("dimensionWall");
- if(wallSelect){
-  if(closed&&points.length>=3){
-   if(selectedWall>=points.length)selectedWall=0;
-   wallSelect.innerHTML=points.map((p,i)=>{
-    const q=points[(i+1)%points.length];
-    const length=Math.hypot(q.x-p.x,q.y-p.y);
-    return '<option value="'+i+'">Mur '+(i+1)+' · '+fmt(length,"mm")+'</option>';
-   }).join("");
-   wallSelect.value=String(selectedWall);
-  }else{
-   wallSelect.innerHTML='<option value="">Ferme d\'abord la pièce</option>';
-  }
- }
  const state=$("geometryState");
  if(!closed){
   $("area").textContent="—";
@@ -329,7 +302,7 @@ function addPoint(x,y){
   const step=toMm(Number($("gridStep").value),$("gridUnit").value);
   if(step>0){x=Math.round(x/step)*step;y=Math.round(y/step)*step;}
  }
- points.push({x,y});selected=points.length-1;parametricRoom=null;
+ points.push({x,y});selected=points.length-1;
  status("Sommet P"+points.length+" ajouté.");render();
 }
 function closePolygon(){
@@ -339,16 +312,12 @@ function closePolygon(){
   status((v.errors||["Géométrie invalide."]).join(" · "),true);
   return;
  }
- if(!P){status("Moteur paramétrique absent : fermeture non paramétrable.",true);return;}
- try{
-  parametricRoom=P.createRoom(points.map((p,i)=>({id:"P"+(i+1),x:p.x,y:p.y})),{name:"Pièce NOVA DRAW"});
- }catch(error){status("Le moteur paramétrique refuse ce contour : "+error.message,true);return;}
- closed=true;selected=-1;selectedWall=0;
- status("Pièce fermée : géométrie validée et paramétrable.");
+ closed=true;selected=-1;
+ status("Pièce fermée : géométrie validée.");
  render();
 }
-function nearest(x,y,hitRadius){
- let found=-1,best=Number.isFinite(hitRadius)?hitRadius:20;
+function nearest(x,y){
+ let found=-1,best=20;
  points.forEach((p,i)=>{
   const s=worldToScreen(p),d=Math.hypot(s.x-x,s.y-y);
   if(d<best){best=d;found=i;}
@@ -359,37 +328,19 @@ function pos(e){
  const r=canvas.getBoundingClientRect();
  return {x:e.clientX-r.left,y:e.clientY-r.top};
 }
-let activePointerId=null;
 canvas.addEventListener("pointerdown",e=>{
  e.preventDefault();
- if(activePointerId!==null)return;
- activePointerId=e.pointerId;
  const p=pos(e);
- try{canvas.setPointerCapture(e.pointerId);}catch(err){}
+ canvas.setPointerCapture(e.pointerId);
  last=p;
  if(e.button===1||e.button===2){panning=true;return;}
- if(mode==="draw"){
-  const w=screenToWorld(p.x,p.y);
-  addPoint(w.x,w.y);
-  last=null;
-  return;
- }
- // Une zone de prise plus large rend la sélection fiable au doigt.
- const hitRadius=e.pointerType==="touch"?36:20;
- selected=nearest(p.x,p.y,hitRadius);
- if(selected>=0){
-  dragging=true;
-  status("Sommet P"+(selected+1)+" sélectionné. Déplace-le pour le repositionner.");
- }else{
-  last=null;
-  status("Aucun sommet à cet endroit. Approche-toi d'un point pour le sélectionner.",true);
- }
+ if(mode==="draw"){const w=screenToWorld(p.x,p.y);addPoint(w.x,w.y);return;}
+ selected=nearest(p.x,p.y);
+ if(selected>=0){dragging=true;status("Sommet P"+(selected+1)+" sélectionné.");}
  render();
 });
 canvas.addEventListener("pointermove",e=>{
- if(activePointerId!==e.pointerId)return;
- if(!last&&!dragging&&!panning)return;
- e.preventDefault();
+ if(!last)return;
  const p=pos(e);
  if(panning){
   ox+=p.x-last.x;oy+=p.y-last.y;last=p;render();return;
@@ -399,26 +350,14 @@ canvas.addEventListener("pointermove",e=>{
   let x=w.x,y=w.y;
   if(snap){
    const step=toMm(Number($("gridStep").value),$("gridUnit").value);
-   if(Number.isFinite(step)&&step>0){
-    x=Math.round(x/step)*step;
-    y=Math.round(y/step)*step;
-   }
+   if(step>0){x=Math.round(x/step)*step;y=Math.round(y/step)*step;}
   }
-  points[selected]={x,y};
-  closed=false;parametricRoom=null;
-  render();
+  points[selected]={x,y};closed=false;render();
  }
 });
-function stop(e){
- if(activePointerId!==null&&e.pointerId!==activePointerId)return;
- dragging=false;
- panning=false;
- last=null;
- activePointerId=null;
-}
+function stop(){dragging=false;panning=false;last=null;}
 canvas.addEventListener("pointerup",stop);
 canvas.addEventListener("pointercancel",stop);
-canvas.addEventListener("lostpointercapture",stop);
 canvas.addEventListener("contextmenu",e=>e.preventDefault());
 
 $("modeDraw").onclick=()=>{
@@ -430,11 +369,34 @@ $("modeSelect").onclick=()=>{
  $("modeDraw").classList.remove("active");status("Mode sélection activé.");
 };
 $("closeRoom").onclick=closePolygon;
+
+$("calculateT24").onclick=()=>{
+ if(!closed)closePolygon();
+ if(!closed)return;
+ const check=validation();
+ if(!check.valid){status((check.errors||["Géométrie invalide."]).join(" · "),true);return;}
+ try{
+  const payload={
+   schemaVersion:1,
+   projectName:$("docName").value||"Pièce NOVA",
+   unit:$("unit").value,
+   pointsMm:points.map(p=>({x:Number(p.x),y:Number(p.y)})),
+   tileOrientation:"long-axis-x",
+   moduleFormat:"1200x600",
+   rotationDeg:0,
+   createdAt:new Date().toISOString()
+  };
+  sessionStorage.setItem("NOVA_DRAW_T24_HANDOFF_V1",JSON.stringify(payload));
+  status("Géométrie validée et transmise au module T24.");
+  window.location.href="./nova-t24-result.html";
+ }catch(error){status("Transfert impossible : "+error.message,true);}
+};
+
 $("undo").onclick=()=>{
  if(points.length){points.pop();closed=false;selected=-1;render();status("Dernier point annulé.");}
 };
 $("clear").onclick=()=>{
- points=[];closed=false;selected=-1;parametricRoom=null;selectedWall=0;render();status("Dessin effacé.");
+ points=[];closed=false;selected=-1;render();status("Dessin effacé.");
 };
 $("zoomIn").onclick=()=>{zoom=Math.min(zoom*1.25,2);render();};
 $("zoomOut").onclick=()=>{zoom=Math.max(zoom/1.25,.003);render();};
@@ -457,26 +419,7 @@ $("moveCoordinate").onclick=()=>{
  if(selected<0){status("Sélectionne un sommet d'abord.",true);return;}
  if($("coordX").value===""||$("coordY").value===""){status("Renseigne X et Y.",true);return;}
  points[selected]={x:toMm($("coordX").value),y:toMm($("coordY").value)};
- closed=false;parametricRoom=null;render();status("Coordonnées modifiées.");
-};
-$("dimensionWall").onchange=()=>{
- const value=Number($("dimensionWall").value);
- if(Number.isInteger(value))selectedWall=value;
- if(closed&&points.length>=3){
-  const a=points[selectedWall],b=points[(selectedWall+1)%points.length];
-  $("dimensionLength").value=Math.round(Math.hypot(b.x-a.x,b.y-a.y));
- }
-};
-$("applyWallDimension").onclick=()=>{
- if(!P||!closed||!parametricRoom){status("Ferme une pièce valide avant de modifier une cote.",true);return;}
- const value=Number($("dimensionLength").value);
- if(!Number.isFinite(value)||value<=0){status("Saisis une longueur positive en millimètres.",true);return;}
- try{
-  parametricRoom=P.setPolygonWallLength(parametricRoom,selectedWall,value);
-  points=parametricRoom.vertices.map(p=>({x:p.x,y:p.y}));
-  selected=-1;render();
-  status("Cote du mur "+(selectedWall+1)+" appliquée : "+value+" mm.");
- }catch(error){status(error.message,true);}
+ closed=false;render();status("Coordonnées modifiées.");
 };
 $("unit").onchange=render;
 $("gridStep").onchange=render;
@@ -485,10 +428,9 @@ $("gridUnit").onchange=render;
 function diagnostic(){
  const g=G?"NOVA GEOMETRY chargé":"NOVA GEOMETRY ABSENT";
  const d=D?"NOVA DIMENSIONS chargé":"NOVA DIMENSIONS ABSENT";
- const p=P?"NOVA DRAW PARAMÉTRIQUE chargé":"NOVA DRAW PARAMÉTRIQUE ABSENT";
- $("diagnostic").textContent=g+" · "+d+" · "+p;
- $("diagnostic").style.color=G&&D&&P?"#42dfa0":"#ff667c";
- if(!G||!D||!P)status("Un moteur manque. Vérifie les fichiers JavaScript.",true);
+ $("diagnostic").textContent=g+" · "+d;
+ $("diagnostic").style.color=G&&D?"#42dfa0":"#ff667c";
+ if(!G||!D)status("Un moteur manque. Vérifie les deux fichiers JavaScript.",true);
  else status("NOVA DRAW STUDIO initialisé.");
 }
 
