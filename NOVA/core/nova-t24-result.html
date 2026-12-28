@@ -3,368 +3,279 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>NOVA CALepinage T24 — Résultat</title>
+<meta name="theme-color" content="#050c19">
+<title>NOVA DRAW — Calepinage plafond T24</title>
 <style>
-:root{--bg:#08111d;--panel:#101d2c;--line:#29415b;--txt:#eaf3ff;--muted:#91a7bf;--cyan:#19d8ee;--violet:#9b79ff;--green:#42dfa0;--amber:#f5c96b;--red:#ff667c}
+:root{--bg:#050c19;--bg2:#091426;--panel:#0b1729;--panel2:#101f34;--line:#213955;--cyan:#16cfff;--cyan2:#0878f9;--violet:#8b42ff;--txt:#edf5ff;--muted:#91a7c2;--green:#32e18b;--amber:#f5c96b;--red:#ff667c}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--txt);font-family:Arial,sans-serif}
-header{padding:15px 16px;background:#0d1928;border-bottom:1px solid var(--line)}
-header h1{font-size:18px;margin:0 0 5px}
-header small{color:var(--cyan);font-size:11px;letter-spacing:1px}
-main{max-width:1180px;margin:auto;padding:12px}
-.panel{background:var(--panel);border:1px solid var(--line);border-radius:11px;padding:12px;margin-bottom:12px;min-width:0}
-h2{font-size:13px;color:var(--cyan);letter-spacing:.5px;margin:0 0 11px}
-p{font-size:12px;color:var(--muted);line-height:1.55}
-.row{display:flex;gap:9px;flex-wrap:wrap;align-items:end}
-.field{flex:1;min-width:135px}
-label{display:block;color:var(--muted);font-size:11px;margin:0 0 5px}
-input,select,button{font:inherit;color:var(--txt);background:#0a1523;border:1px solid var(--line);border-radius:7px;padding:10px;width:100%;min-height:40px}
-button{font-weight:bold;cursor:pointer;width:auto;background:#142438}
-button.primary{border-color:var(--cyan);color:var(--cyan);background:#123044}
-button.secondary{color:#c4d2e3}
-.toolbar{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
-.toolbar button{flex:1}
-.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
-.stat{background:#0a1523;border:1px solid var(--line);border-radius:8px;padding:10px;min-width:0}
-.stat span{display:block;color:var(--muted);font-size:10px;line-height:1.4}
-.stat strong{display:block;color:var(--cyan);font-size:18px;margin-top:5px;overflow-wrap:anywhere}
-.canvasWrap{width:100%;height:390px;background:#091522;border:1px solid #20354b;border-radius:8px;overflow:hidden}
-canvas{display:block;width:100%;height:100%}
-.legend{display:flex;gap:13px;flex-wrap:wrap;margin-top:9px;color:var(--muted);font-size:11px}
-.dot{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:5px}
-#status{font-size:12px;line-height:1.5;color:var(--green);margin-top:9px;overflow-wrap:anywhere}
+html{scroll-behavior:smooth}
+body{margin:0;background:radial-gradient(ellipse at 75% 0%,#10213b 0,#050c19 46%);color:var(--txt);font-family:Inter,Segoe UI,Arial,sans-serif;min-height:100vh}
+button,select{font:inherit}
+button{cursor:pointer;color:var(--txt);border:1px solid #2a4262;background:linear-gradient(180deg,#172943,#0e1c30);border-radius:10px;padding:12px 15px;font-size:13px;font-weight:650;transition:border-color .15s,filter .15s}
+button:hover{border-color:var(--cyan);filter:brightness(1.12)}
+button:focus-visible,select:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
+button.primary{background:linear-gradient(110deg,#087ef5,#08bce9);border-color:#19d8ff;box-shadow:0 0 22px #087ef533}
+button.success{background:linear-gradient(110deg,#0787ec,#8c20e9);border-color:#a04cff}
+select{background:#0b1a2e;color:var(--txt);border:1px solid #2a4262;border-radius:8px;padding:11px 12px;min-height:42px}
+.app{display:grid;grid-template-columns:216px minmax(0,1fr);min-height:100vh}
+.sidebar{position:sticky;top:0;height:100vh;border-right:1px solid #1d3858;background:linear-gradient(180deg,#071326,#061020 75%,#080d20);display:flex;flex-direction:column;padding:20px 14px;overflow:hidden}
+.brand{height:170px;display:flex;flex-direction:column;align-items:center;justify-content:center;border-bottom:1px solid #1d3858;margin:-4px -14px 18px}
+.orb{width:78px;height:78px;border-radius:50%;position:relative;background:radial-gradient(circle at 34% 28%,#4df5ff 0,#1266df 23%,#07142c 48%,#10123b 72%,#020714 100%);box-shadow:0 0 19px #08cfff66,inset 0 0 14px #3deaff66}
+.orb:before,.orb:after{content:"";position:absolute;inset:18px -3px;border:5px solid transparent;border-top-color:#27e9ff;border-bottom-color:#176dff;border-radius:50%;transform:rotate(-28deg);filter:drop-shadow(0 0 5px #0bdcff)}
+.orb:after{inset:26px -4px;border-width:4px;border-top-color:#a24cff;border-bottom-color:#16cfff;transform:rotate(32deg)}
+.brand strong{font-size:23px;letter-spacing:1px;margin-top:12px}
+.brand small{font-size:8px;letter-spacing:1.2px;color:#b9c9de;margin-top:3px}
+.nav{display:grid;gap:7px}
+.navitem{display:flex;align-items:center;gap:13px;padding:12px 11px;border:1px solid transparent;border-radius:10px;color:#c5d5e9;font-size:13px}
+.navitem.active{background:linear-gradient(100deg,#0755a9aa,#123f79aa);border-color:#0b8dff;color:#fff;box-shadow:inset 0 0 18px #078eff1b}
+.navicon{width:22px;text-align:center;color:#8fb4d8;font-size:19px}
+.sidefoot{margin-top:auto;text-align:center;padding-top:20px;color:#d9e7f8}
+.sidefoot strong{font-size:18px}
+.sidefoot p{font-size:12px;margin:5px 0 18px}
+.version{display:inline-block;border:1px solid #29415e;border-radius:20px;padding:7px 12px;font-size:10px;color:#bdcce0}
+.main{min-width:0;padding:0 16px 16px}
+.topbar{min-height:94px;display:flex;align-items:center;justify-content:space-between;gap:18px;border-bottom:1px solid #213955;padding:12px 8px}
+.heading h1{font-size:35px;line-height:1;margin:0 0 4px;letter-spacing:.5px}
+.heading p{margin:0;font-size:19px;font-weight:650;letter-spacing:.3px}
+.meta{display:flex;align-items:center;gap:18px;color:#d2dfef;font-size:12px;white-space:nowrap}
+.meta span{display:flex;align-items:center;gap:8px}
+.meta b{font-size:17px;color:var(--cyan)}
+.avatar{width:43px;height:43px;border-radius:50%;border:2px solid var(--cyan);display:grid;place-items:center;color:#9beaff;font-size:20px}
+.toolbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:16px 2px 18px}
+.toolbar button{min-height:58px;display:flex;align-items:center;justify-content:center;gap:10px}
+.toolbar .drawbtn{min-width:165px}
+.toolbar .format{min-width:175px}
+.toolbar .runbtn{min-width:225px}
+.toolbar .resultbtn{min-width:120px}
+.toolbar .spacer{flex:1}
+.format-group{display:flex;gap:7px;padding:6px;border:1px solid #29415e;border-radius:12px;background:#071426}
+.format-group button{min-height:43px;padding:9px 13px}
+.format-group button.chosen{background:linear-gradient(110deg,#087ef5,#7127e9);border-color:#20caff}
+.orientation{display:flex;align-items:center;gap:8px;margin-left:auto;font-size:12px;color:#d2deee}
+.orientation button{min-height:43px;padding:8px 13px}
+.orientation button.chosen{border-color:var(--cyan);color:var(--cyan);background:#0b3550}
+.workspace{display:grid;grid-template-columns:minmax(0,1.42fr) minmax(390px,1fr);gap:10px;align-items:stretch}
+.panel{background:linear-gradient(145deg,#0d1b2f,#091527);border:1px solid #29425f;border-radius:12px;box-shadow:0 12px 28px #0005;min-width:0}
+.plan-panel{padding:10px;min-height:630px}
+.canvas-tools{height:43px;display:flex;align-items:center;gap:7px;padding:0 2px 9px}
+.toolbtn{height:34px;min-width:35px;padding:5px 9px;border-radius:8px;font-size:14px}
+.zoomread{font-size:12px;padding:7px 12px;border:1px solid #314761;border-radius:8px;color:#d8e6f5}
+.viewtabs{display:flex;gap:4px;margin-left:auto;background:#18283d;border-radius:9px;padding:3px}
+.viewtabs button{padding:7px 12px;min-height:30px;font-size:11px;border:0;background:transparent}
+.viewtabs button.active{background:#087be8;color:white}
+.plan-wrap{height:555px;background:#e8ebf1;border-radius:8px;overflow:hidden;position:relative}
+#plan{display:block;width:100%;height:100%}
+.rightcol{display:grid;grid-template-rows:minmax(310px,1fr) auto;gap:10px;min-width:0}
+.preview-panel{padding:9px;min-height:360px;position:relative}
+.preview-head{display:flex;align-items:center;justify-content:space-between;padding:1px 3px 8px}
+.preview-head h2{margin:0;font-size:14px}
+.view3d-wrap{height:315px;background:linear-gradient(180deg,#d9e0e8,#f2f4f7);border-radius:8px;overflow:hidden}
+#view3d{display:block;width:100%;height:100%}
+.realistic-tag{position:absolute;left:15px;bottom:15px;padding:8px 12px;border-radius:8px;background:#071321df;color:white;font-size:11px}
+.realistic-tag i{color:var(--green);font-style:normal;margin-right:6px}
+.stats-panel{padding:13px 15px 10px}
+.stats-title{font-size:14px;margin:0 0 12px;display:flex;gap:9px;align-items:center}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) 1.25fr;gap:0}
+.stat{padding:5px 10px;border-right:1px solid #2b4562;text-align:center;min-width:0}
+.stat:last-child{border:0;text-align:left;padding-left:17px}
+.stat strong{display:block;font-size:28px;line-height:1.2}
+.stat span{display:block;font-size:11px;color:#b4c5d9;margin-top:3px}
+.stat:last-child strong{font-size:25px}
+.progress{height:7px;background:#243a53;border-radius:8px;margin-top:9px;overflow:hidden}
+.progress i{display:block;height:100%;background:linear-gradient(90deg,#12cfff,#38e58d);width:0}
+.cut-head{border-top:1px solid #2a405a;margin-top:13px;padding-top:10px;font-size:12px;font-weight:700}
+.cut-table{width:100%;border-collapse:collapse;font-size:10px;margin-top:7px}
+.cut-table th,.cut-table td{padding:7px 6px;border:1px solid #243b57;text-align:left}
+.cut-table th{background:#12243a;color:#dbe8f8}
+.cut-table td{color:#c6d6e8}
+.bottom{display:grid;grid-template-columns:1fr 1fr 1.65fr 1.2fr 1.1fr;gap:10px;margin-top:10px}
+.bottom-panel{padding:13px;min-height:126px}
+.bottom-panel h3{margin:0 0 10px;font-size:13px}
+.legendrow{display:flex;align-items:center;gap:9px;margin:7px 0;font-size:11px;color:#d0ddec}
+.swatch{width:24px;height:17px;border-radius:2px;background:#c8d0dc;border:1px solid #8a9bae}
+.swatch.cut{background:#148fe9;border-color:#1fbaff}
+.swatch.outline{background:transparent;border:2px solid #101b2c}
+.dimensionline{font-size:12px;margin:8px 0;color:#d6e3f2}
+.dimensionline b{font-weight:500;color:#a8bed7;margin-right:5px}
+.center-brand{display:flex;align-items:center;justify-content:center;gap:15px}
+.center-brand .orb{width:75px;height:75px;flex:none}
+.center-brand strong{font-size:27px;white-space:nowrap}
+.center-brand small{display:block;font-size:9px;letter-spacing:1.1px;margin-top:4px}
+.checkline{font-size:11px;margin:8px 0;color:#d6e4f2}
+.checkline i{font-style:normal;color:var(--green);margin-right:7px}
+.actions{display:grid;gap:8px;align-content:center}
+.actions button{width:100%;min-height:48px}
+.actions button:last-child{background:linear-gradient(110deg,#0788ec,#9b19ef);border-color:#a34bff}
+#status{font-size:11px;color:var(--green);padding:10px 3px 0;min-height:25px}
 #status.error{color:var(--red)}
-.warning{border-left:3px solid var(--amber);padding:8px 10px;background:#171d26;color:#d9c99f;font-size:11px;line-height:1.5;margin-top:9px}
-.tile-detail{margin-top:10px;padding:11px;background:#0a1523;border:1px solid #29415b;border-radius:8px;color:var(--txt);font-size:12px;line-height:1.65;white-space:pre-line}
-#plan{cursor:pointer;touch-action:pan-y}
-.footer{text-align:center;color:#71869e;font-size:10px;padding:8px 0 18px}
-@media(min-width:850px){.visuals{display:grid;grid-template-columns:1.15fr .85fr;gap:12px}.visuals .panel{margin-bottom:0}.canvasWrap{height:470px}}
-@media(max-width:500px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.canvasWrap{height:330px}header h1{font-size:16px}}
+.empty{color:#647991}
+@media(max-width:1250px){.app{grid-template-columns:175px minmax(0,1fr)}.sidebar{padding-left:10px;padding-right:10px}.main{padding:0 10px 12px}.workspace{grid-template-columns:minmax(0,1.2fr) minmax(340px,1fr)}.bottom{grid-template-columns:repeat(3,minmax(0,1fr))}.center-brand{grid-column:span 1}}
+@media(max-width:900px){.app{grid-template-columns:1fr}.sidebar{position:relative;height:auto;padding:8px 12px;display:block}.brand{height:auto;flex-direction:row;gap:10px;justify-content:flex-start;border:0;margin:0 0 7px;padding:0}.orb{width:37px;height:37px}.orb:before{inset:9px -2px;border-width:3px}.orb:after{inset:13px -2px;border-width:2px}.brand strong{font-size:16px;margin:0}.brand small{display:none}.nav{display:flex;overflow:auto;gap:5px}.navitem{padding:8px 10px;white-space:nowrap;font-size:11px}.navicon{font-size:15px;width:auto}.sidefoot{display:none}.meta{gap:9px}.heading h1{font-size:28px}.heading p{font-size:16px}.workspace{grid-template-columns:1fr}.rightcol{grid-template-columns:1fr 1fr;grid-template-rows:auto}.plan-panel{min-height:520px}.plan-wrap{height:440px}.preview-panel{min-height:300px}.view3d-wrap{height:250px}.stats-panel{min-height:300px}.bottom{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.main{padding:0 8px 12px}.topbar{align-items:flex-start;min-height:0;padding:14px 4px;flex-direction:column}.meta{width:100%;justify-content:space-between;white-space:normal;font-size:10px}.avatar{width:34px;height:34px}.heading h1{font-size:25px}.heading p{font-size:14px}.toolbar{gap:6px;padding:10px 0}.toolbar button{min-height:44px;font-size:11px;padding:8px}.toolbar .drawbtn,.toolbar .format,.toolbar .runbtn,.toolbar .resultbtn{min-width:0;flex:1}.toolbar .spacer{display:none}.format-group{width:100%;justify-content:stretch}.format-group button{flex:1}.orientation{width:100%;margin:0;justify-content:space-between}.workspace{gap:8px}.plan-panel{min-height:390px;padding:7px}.canvas-tools{height:38px}.plan-wrap{height:340px}.rightcol{grid-template-columns:1fr;grid-template-rows:auto}.preview-panel{min-height:280px}.view3d-wrap{height:245px}.stats-panel{min-height:0;padding:11px}.stat{padding:4px}.stat strong{font-size:22px}.stat span{font-size:9px}.stat:last-child strong{font-size:21px}.bottom{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.bottom-panel{padding:10px;min-height:110px}.center-brand{grid-column:span 2}.center-brand strong{font-size:22px}.center-brand .orb{width:60px;height:60px}.actions{grid-column:span 2;grid-template-columns:1fr 1fr}.cut-table{font-size:9px}.cut-table th,.cut-table td{padding:6px 4px}}
+@media print{body{background:white;color:#111}.sidebar,.toolbar,.canvas-tools,.actions{display:none!important}.app{display:block}.main{padding:0}.panel{box-shadow:none;break-inside:avoid}.topbar{color:#111}.bottom{grid-template-columns:repeat(4,1fr)}}
 </style>
 </head>
 <body>
-<header>
-<h1>NOVA CALepinage T24 <small>ÉCRAN DE RÉSULTAT</small></h1>
-<div style="color:var(--muted);font-size:11px">Plan d'implantation · Découpes · Visualisation du plafond</div>
-</header>
-<main>
-<section class="panel">
-<h2>CONFIGURATION DU CALEPINAGE</h2>
-<div class="row">
-<div class="field"><label>Format de dalle</label><select id="format"><option value="1200x600">1200 × 600 mm</option><option value="600x600">600 × 600 mm</option></select></div>
-<div class="field"><label>Orientation du côté de 1200 mm</label><select id="orientation"><option value="room-length">1200 mm dans le sens de la longueur de la pièce</option><option value="room-width">1200 mm dans le sens de la largeur de la pièce</option></select></div>
-<p style="flex-basis:100%;margin:0">Règle NOVA : longueur = côté le plus long du contour ; largeur = côté le plus court. L’orientation est calculée automatiquement.</p>
-</div>
-<div class="toolbar">
-<button id="recalculate" class="primary">RECALCULER LE CALEPINAGE</button>
-<button id="back" class="secondary">← RETOUR AU DESSIN</button>
-<button id="novaAI" class="secondary" type="button">✦ NOVA IA</button>
-</div>
-<div id="status">Récupération de la géométrie…</div>
-<div id="novaAiNotice" class="tile-detail" hidden>IA métier : en attente de construction et de validation du code avec Fefe. La détection vocale « OK NOVA » peut être testée séparément ; aucune réponse IA ni action sur le plan n’est encore connectée.</div>
-<div class="tile-detail" id="voicePanel"><strong>COMMANDE VOCALE — TEST DE DÉTECTION</strong><p id="voiceStatus" aria-live="polite">Micro désactivé. Appuie sur Activer pour autoriser l’écoute de « OK NOVA ».</p><button id="voiceStart" class="secondary" type="button">Activer « OK NOVA »</button> <button id="voiceStop" class="secondary" type="button" disabled>Arrêter l’écoute</button></div>
-</section>
-<section class="panel">
-<h2>QUANTITATIFS — PRÉ-IMPLANTATION</h2>
-<div class="stats">
-<div class="stat"><span>Positions de modules</span><strong id="positions">—</strong></div>
-<div class="stat"><span>Dalles entières</span><strong id="full">—</strong></div>
-<div class="stat"><span>Dalles à découper</span><strong id="cut">—</strong></div>
-<div class="stat"><span>Surface de la pièce</span><strong id="area">—</strong></div>
-</div>
-</section>
-<div class="visuals">
-<section class="panel">
-<h2>PLAN 2D — CALEPINAGE ET DÉCOUPES</h2>
-<div class="canvasWrap"><canvas id="plan"></canvas></div>
-<div id="tileDetail" class="tile-detail" aria-live="polite">Sélectionne une dalle sur le plan pour afficher ses dimensions exactes.</div>
-<div class="legend"><span><i class="dot" style="background:#19d8ee"></i>Dalle entière</span><span><i class="dot" style="background:#9b79ff"></i>Dalle découpée</span><span><i class="dot" style="background:#f5c96b"></i>Contour pièce</span></div>
-</section>
-<section class="panel">
-<h2>RENDU 3D — PLAFOND POSÉ</h2>
-<div class="canvasWrap"><canvas id="view3d"></canvas></div>
-<p>Rendu visuel du plafond posé, calculé à partir du même calepinage 2D. Cette vue est destinée à la présentation du résultat et n’est pas manipulable.</p>
-</section>
-</div>
-<section class="panel">
-<h2>CONTRÔLES ET LIMITES DE VALIDATION</h2>
-<div id="validation" style="font-size:12px;line-height:1.8;color:var(--muted)">En attente du calcul.</div>
-<div class="warning">Ce résultat concerne la pré-implantation géométrique des dalles. L'ossature T24, les suspentes, les fixations, les charges et les profils de rive restent à calculer selon la documentation du fabricant choisi. Aucun entraxe fabricant n'est supposé ici.</div>
-</section>
-<div class="footer">NOVA BTP · NOVA DRAW · MODULE T24</div>
+<div class="app">
+<aside class="sidebar">
+ <div class="brand"><div class="orb"></div><div><strong>NOVA BTP</strong><small>CONCEVOIR · CALCULER · OPTIMISER</small></div></div>
+ <nav class="nav" aria-label="Navigation NOVA">
+  <div class="navitem active"><span class="navicon">◈</span><span>NOVA DRAW<br><small>Calepinage plafond</small></span></div>
+  <div class="navitem"><span class="navicon">▣</span><span>Mes chantiers</span></div>
+  <div class="navitem"><span class="navicon">▤</span><span>Documents techniques</span></div>
+  <div class="navitem"><span class="navicon">☑</span><span>Plans</span></div>
+  <div class="navitem"><span class="navicon">⬡</span><span>Agencement</span></div>
+  <div class="navitem"><span class="navicon">⚙</span><span>Paramètres</span></div>
+ </nav>
+ <div class="sidefoot"><strong>NOVA BTP</strong><p>Votre allié sur chantier</p><span class="version">Version Bêta 0.5</span></div>
+</aside>
+<main class="main">
+ <header class="topbar">
+  <div class="heading"><h1>NOVA DRAW</h1><p>Calepinage plafond T24</p></div>
+  <div class="meta"><span><b>▱</b><span id="projectMeta">Projet : —</span></span><span><b>⌖</b><span id="locationMeta">Chantier : —</span></span><span><b>▦</b><span id="dateMeta">28/12/2026</span></span><div class="avatar">●</div></div>
+ </header>
+ <section class="toolbar" aria-label="Commandes du calepinage">
+  <button class="primary drawbtn" id="back">✎ &nbsp;Dessiner<br>la pièce</button>
+  <button class="format" id="formatLabel">▦ &nbsp;Choisir le format</button>
+  <button class="runbtn" id="recalculate">▶ &nbsp;Lancer le calepinage</button>
+  <button class="resultbtn" id="showResults">✓ &nbsp;Résultat</button>
+  <span class="spacer"></span>
+  <div class="format-group" role="group" aria-label="Format de dalle">
+   <button id="fmt600" class="chosen">▣ &nbsp;600 × 600</button><button id="fmt1200">▭ &nbsp;1200 × 600</button>
+  </div>
+  <div class="orientation"><span>Sens des dalles :</span><button id="orientLength" class="chosen" title="1200 mm dans le sens de la longueur">▬</button><button id="orientWidth" title="1200 mm dans le sens de la largeur">▯</button></div>
+ </section>
+ <section class="workspace">
+  <section class="panel plan-panel">
+   <div class="canvas-tools">
+    <button class="toolbtn" id="undoView" title="Recentrer le plan">↶</button><button class="toolbtn" id="redoView" title="Rétablir le cadrage">↷</button>
+    <button class="toolbtn" id="zoomOut" title="Réduire">⌕−</button><button class="toolbtn" id="zoomIn" title="Agrandir">⌕+</button><span class="zoomread" id="zoomRead">100 %</span>
+    <button class="toolbtn" id="fitPlan" title="Ajuster le plan">⊙</button><button class="toolbtn" id="layers" title="Afficher le calepinage">▱</button>
+    <div class="viewtabs"><button class="active" id="tab2d">Vue 2D</button><button id="tab3d">Vue 3D</button></div>
+   </div>
+   <div class="plan-wrap"><canvas id="plan" aria-label="Plan 2D du calepinage"></canvas></div>
+   <div id="status" role="status">Récupération de la géométrie…</div>
+  </section>
+  <div class="rightcol">
+   <section class="panel preview-panel">
+    <div class="preview-head"><h2>APERÇU 3D — PLAFOND POSÉ</h2><button class="toolbtn" id="expand3d" title="Agrandir la vue 3D">⛶</button></div>
+    <div class="view3d-wrap"><canvas id="view3d" aria-label="Aperçu volumétrique du plafond"></canvas></div>
+    <div class="realistic-tag"><i>●</i> Aperçu volumétrique du plafond</div>
+   </section>
+   <section class="panel stats-panel" id="resultsPanel">
+    <h2 class="stats-title">▥ &nbsp;Résultats du calepinage</h2>
+    <div class="stats">
+     <div class="stat"><strong id="full">—</strong><span>Dalles entières</span></div>
+     <div class="stat"><strong id="cut">—</strong><span>Découpes</span></div>
+     <div class="stat"><strong id="total">—</strong><span>Total positions</span></div>
+     <div class="stat"><strong id="coverage">—</strong><span>Surface couverte</span><div class="progress"><i id="coverageBar"></i></div></div>
+    </div>
+    <div class="cut-head">Détail des découpes · enveloppes géométriques</div>
+    <table class="cut-table"><thead><tr><th>Réf.</th><th>Format initial</th><th>Dimensions enveloppe</th><th>Surface</th></tr></thead><tbody id="cutRows"><tr><td colspan="4" class="empty">En attente du calcul</td></tr></tbody></table>
+   </section>
+  </div>
+ </section>
+ <section class="bottom">
+  <div class="panel bottom-panel"><h3>Légende</h3><div class="legendrow"><i class="swatch"></i>Dalle entière</div><div class="legendrow"><i class="swatch cut"></i>Dalle découpée</div><div class="legendrow"><i class="swatch outline"></i>Contour pièce</div></div>
+  <div class="panel bottom-panel"><h3>Cotes principales</h3><div class="dimensionline"><b>Longueur :</b><span id="lengthValue">—</span></div><div class="dimensionline"><b>Largeur :</b><span id="widthValue">—</span></div><div class="dimensionline"><b>Surface :</b><span id="surfaceValue">—</span></div></div>
+  <div class="panel bottom-panel center-brand"><div class="orb"></div><div><strong>NOVA BTP</strong><small>INNOVER AUJOURD'HUI, BÂTIR DEMAIN</small></div></div>
+  <div class="panel bottom-panel"><h3>Plan d'exécution</h3><div class="checkline"><i>●</i> Calepinage T24 : <b id="executionStatus">EN ATTENTE</b></div><div class="checkline"><i>●</i> Sens des dalles : <b id="executionOrientation">—</b></div><div class="checkline"><i>●</i> Format : <b id="executionFormat">600 × 600</b></div></div>
+  <div class="panel bottom-panel actions"><button id="print">▣ &nbsp;Imprimer / Export PDF</button><button id="save">⬇ &nbsp;Enregistrer le projet</button></div>
+ </section>
+ <footer style="text-align:center;color:#71869e;font-size:10px;padding:12px">NOVA BTP · VERSION BÊTA 0.5</footer>
 </main>
-<script src="./nova-geometry.js"></script>
+</div>
+<script src="./nova-geometry-t24.js"></script>
 <script src="./nova-ceiling-t24.js"></script>
 <script>
 (function(){
 "use strict";
-const $=id=>document.getElementById(id);
-const KEY="NOVA_DRAW_T24_HANDOFF_V1";
-let handoff=null,result=null;
-let planCtx=null,viewCtx=null,planView=null,selectedCellId=null;
-function setStatus(message,error){$("status").textContent=message;$("status").classList.toggle("error",!!error);}
+const $=id=>document.getElementById(id),KEY="NOVA_DRAW_T24_HANDOFF_V1";
+let handoff=null,result=null,format="600x600",orientation="long-axis-x",rotation=0,zoom=1,planVisible=true;
+const roomLabel=()=>String(handoff&&handoff.projectName||"Nouveau projet");
+const fmtMm=n=>Math.round(n).toLocaleString("fr-FR")+" mm";
+const fmtArea=n=>n<10000?Math.round(n).toLocaleString("fr-FR")+" mm²":(n/1000000).toFixed(2).replace(".",",")+" m²";
+function status(message,error){$("status").textContent=message;$("status").classList.toggle("error",!!error);}
+function bounds(ps){return ps.reduce((b,p)=>({minX:Math.min(b.minX,p.x),minY:Math.min(b.minY,p.y),maxX:Math.max(b.maxX,p.x),maxY:Math.max(b.maxY,p.y)}),{minX:Infinity,minY:Infinity,maxX:-Infinity,maxY:-Infinity});}
+function setupCanvas(canvas){const r=canvas.getBoundingClientRect(),dpr=window.devicePixelRatio||1;canvas.width=Math.max(1,Math.round(r.width*dpr));canvas.height=Math.max(1,Math.round(r.height*dpr));const c=canvas.getContext("2d");c.setTransform(dpr,0,0,dpr,0,0);return{ctx:c,w:r.width,h:r.height};}
+function fit(ps,w,h,pad){const b=bounds(ps),scale=Math.max(0,Math.min((w-2*pad)/Math.max(1,b.maxX-b.minX),(h-2*pad)/Math.max(1,b.maxY-b.minY)));return{...b,scale,ox:(w-(b.maxX-b.minX)*scale)/2,oy:(h-(b.maxY-b.minY)*scale)/2};}
+function orientationLabel(){return format==="600x600"?"Dalle carrée":orientation==="long-axis-x"?"1200 mm dans le sens de la longueur":"1200 mm dans le sens de la largeur";}
+function options(){const square=format==="600x600";return{moduleWidthMm:square?600:(orientation==="long-axis-x"?1200:600),moduleHeightMm:square?600:(orientation==="long-axis-y"?1200:600),tileOrientation:square?"square":orientation,rotationDeg:rotation,edgeMode:"balanced"};}
+function updateControls(){
+ $("fmt600").classList.toggle("chosen",format==="600x600");$("fmt1200").classList.toggle("chosen",format==="1200x600");
+ $("orientLength").classList.toggle("chosen",orientation==="long-axis-x");$("orientWidth").classList.toggle("chosen",orientation==="long-axis-y");
+ $("orientLength").disabled=format==="600x600";$("orientWidth").disabled=format==="600x600";
+ $("executionFormat").textContent=format==="600x600"?"600 × 600":"1200 × 600";
+ $("executionOrientation").textContent=orientationLabel();
+}
 function loadHandoff(){
- try{
-  const raw=sessionStorage.getItem(KEY);
-  if(!raw)throw new Error("Aucune géométrie reçue. Retourne au dessin et valide une pièce.");
-  const data=JSON.parse(raw);
-  if(!data||data.schemaVersion!==1||!Array.isArray(data.pointsMm)||data.pointsMm.length<3)throw new Error("Le transfert de géométrie est incomplet ou incompatible.");
-  handoff=data;
-  $("format").value=data.moduleFormat==="600x600"?"600x600":"1200x600";
-  $("orientation").value="room-length";
-  calculate();
- }catch(e){setStatus(e.message,true);}
+ try{const raw=sessionStorage.getItem(KEY);if(!raw)throw new Error("Aucune géométrie reçue. Retourne au dessin et valide une pièce.");
+ const d=JSON.parse(raw);if(!d||d.schemaVersion!==1||!Array.isArray(d.pointsMm)||d.pointsMm.length<3||d.pointsMm.length>512||!d.pointsMm.every(p=>p&&Number.isFinite(p.x)&&Number.isFinite(p.y)))throw new Error("Transfert géométrique incomplet ou incompatible.");
+ handoff=d;format=d.moduleFormat==="1200x600"?"1200x600":"600x600";orientation=d.tileOrientation==="long-axis-y"?"long-axis-y":"long-axis-x";rotation=Number(d.rotationDeg)||0;
+ $("projectMeta").textContent="Projet : "+roomLabel();$("locationMeta").textContent="Chantier : non renseigné";
+ $("dateMeta").textContent=new Date().toLocaleDateString("fr-FR");updateControls();calculate();
+ }catch(e){handoff=null;clearResult();status(e.message,true);}
 }
-function roomSideDirections(){
- const points=handoff.pointsMm,edges=[];
- for(let i=0;i<points.length;i++){
-  const a=points[i],b=points[(i+1)%points.length],dx=b.x-a.x,dy=b.y-a.y;
-  edges.push({length:Math.hypot(dx,dy),angle:Math.atan2(dy,dx)*180/Math.PI});
- }
- return{longest:edges.reduce((a,b)=>b.length>a.length?b:a),shortest:edges.reduce((a,b)=>b.length<a.length?b:a)};
-}
-function options(){
- const f=$("format").value,orientation=$("orientation").value,sides=roomSideDirections();
- const reference=f==="600x600"?sides.longest:(orientation==="room-width"?sides.shortest:sides.longest);
- return{moduleWidthMm:f==="600x600"?600:1200,moduleHeightMm:600,tileOrientation:f==="600x600"?"square":"long-axis-x",rotationDeg:reference.angle,edgeMode:"balanced"};
-}
+function clearResult(){result=null;["full","cut","total","coverage","lengthValue","widthValue","surfaceValue"].forEach(id=>$(id).textContent="—");$("coverageBar").style.width="0";$("cutRows").innerHTML='<tr><td colspan="4" class="empty">Aucun résultat disponible</td></tr>';$("executionStatus").textContent="EN ATTENTE";for(const id of ["plan","view3d"]){const c=setupCanvas($(id));c.ctx.clearRect(0,0,c.w,c.h);}}
 function calculate(){
- try{
-  if(!handoff)throw new Error("Aucune pièce à calculer.");
-  if(!window.NOVA_GEOMETRY||!window.NOVA_CEILING_T24)throw new Error("Moteur géométrique ou moteur T24 introuvable.");
-  result=window.NOVA_CEILING_T24.calculateModuleGrid(handoff.pointsMm,options());
-  selectedCellId=null;
-  $("positions").textContent=result.quantities.modulePositions;
-  $("full").textContent=result.quantities.fullModules;
-  $("cut").textContent=result.quantities.cutModules;
-  $("area").textContent=(result.quantities.roomAreaMm2/1000000).toFixed(2)+" m²";
-  $("validation").innerHTML=
-   "Contour pièce : <b style='color:var(--green)'>validé</b><br>"+
-   "Triangulation : <b style='color:var(--green)'>validée</b><br>"+
-   "Intersection des modules : <b style='color:var(--green)'>contrôlée par surface</b><br>"+
-   "Sens de pose : <b style='color:var(--cyan)'>"+($("format").value==="600x600"?"Dalles carrées 600 × 600":$("orientation").value==="room-width"?"1200 mm dans le sens de la largeur":"1200 mm dans le sens de la longueur")+"</b><br>"+
-   "Ossature / suspentes / charges : <b style='color:var(--amber)'>non calculées — règles fabricant requises</b>";
-  setStatus("Calepinage calculé pour « "+(handoff.projectName||"Pièce")+". Les vues 2D et 3D utilisent le même résultat.");
-  drawPlan();draw3D();renderTileDetail();
- }catch(e){result=null;setStatus(e.message,true);$("validation").textContent="Calcul non disponible.";}
+ try{if(!handoff)throw new Error("Aucune pièce à calculer.");if(!window.NOVA_GEOMETRY||!window.NOVA_CEILING_T24)throw new Error("Moteur géométrique ou moteur T24 introuvable.");
+ result=window.NOVA_CEILING_T24.calculateModuleGrid(handoff.pointsMm,options());
+ const q=result.quantities,covered=q.coveredAreaMm2,room=q.roomAreaMm2,rate=room>0?Math.min(100,covered/room*100):0;
+ $("full").textContent=q.fullModules;$("cut").textContent=q.cutModules;$("total").textContent=q.modulePositions;$("coverage").textContent=rate.toFixed(1).replace(".",",")+" %";$("coverageBar").style.width=rate+"%";
+ const b=bounds(handoff.pointsMm);$("lengthValue").textContent=fmtMm(b.maxX-b.minX);$("widthValue").textContent=fmtMm(b.maxY-b.minY);$("surfaceValue").textContent=fmtArea(room);
+ $("executionStatus").textContent="OK";$("executionStatus").style.color="var(--green)";
+ renderCutRows();drawPlan();draw3D();status("Calepinage calculé : "+q.modulePositions+" positions, "+q.fullModules+" dalles entières et "+q.cutModules+" découpes. 2D et 3D issus du même résultat.");
+ }catch(e){clearResult();status(e.message,true);}
 }
-function setupCanvas(canvas){
- const r=canvas.getBoundingClientRect(),dpr=window.devicePixelRatio||1;
- canvas.width=Math.max(1,Math.round(r.width*dpr));canvas.height=Math.max(1,Math.round(r.height*dpr));
- const c=canvas.getContext("2d");c.setTransform(dpr,0,0,dpr,0,0);return{ctx:c,w:r.width,h:r.height};
-}
-function fit(points,w,h,pad){
- const xs=points.map(p=>p.x),ys=points.map(p=>p.y);
- const minX=Math.min.apply(null,xs),maxX=Math.max.apply(null,xs),minY=Math.min.apply(null,ys),maxY=Math.max.apply(null,ys);
- const scale=Math.min((w-2*pad)/Math.max(1,maxX-minX),(h-2*pad)/Math.max(1,maxY-minY));
- return{minX,minY,maxX,maxY,scale,ox:(w-(maxX-minX)*scale)/2-minX*scale,oy:(h-(maxY-minY)*scale)/2+maxY*scale};
-}
-function drawPerimeterDimensions(room,P,ctx){
- const screen=room.map(P);let signed=0;
- screen.forEach((p,i)=>{const q=screen[(i+1)%screen.length];signed+=p.x*q.y-q.x*p.y;});
- const outwardSign=signed>=0?-1:1;
- screen.forEach((a,i)=>{
-  const b=screen[(i+1)%screen.length],dx=b.x-a.x,dy=b.y-a.y,len=Math.hypot(dx,dy);
-  if(len<18)return;
-  const nx=outwardSign*(-dy/len),ny=outwardSign*(dx/len),offset=22;
-  const p={x:a.x+nx*offset,y:a.y+ny*offset},q={x:b.x+nx*offset,y:b.y+ny*offset};
-  ctx.save();ctx.strokeStyle="#f5c96b";ctx.fillStyle="#f5c96b";ctx.lineWidth=.85;
-  ctx.setLineDash([3,3]);ctx.beginPath();ctx.moveTo(a.x+nx*5,a.y+ny*5);ctx.lineTo(p.x,p.y);ctx.moveTo(b.x+nx*5,b.y+ny*5);ctx.lineTo(q.x,q.y);ctx.stroke();ctx.setLineDash([]);
-  ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(q.x,q.y);ctx.stroke();
-  const mx=(p.x+q.x)/2,my=(p.y+q.y)/2,label="PORTEUR · "+formatMeasure(Math.hypot(room[(i+1)%room.length].x-room[i].x,room[(i+1)%room.length].y-room[i].y));
-  ctx.font="bold 9px Arial";ctx.textAlign="center";ctx.textBaseline="middle";
-  const tw=ctx.measureText(label).width+8;ctx.fillStyle="rgba(8,17,29,.94)";ctx.fillRect(mx-tw/2,my-8,tw,16);
-  ctx.fillStyle="#f5c96b";ctx.fillText(label,mx,my);ctx.restore();
+function renderCutRows(){
+ if(!result)return;const rows=[];
+ result.cells.forEach(cell=>{
+  if(cell.status!=="cut")return;
+  const points=cell.cutShapesWorld.flat();
+  if(!points.length)return;
+  const box=bounds(points),w=box.maxX-box.minX,h=box.maxY-box.minY;
+  rows.push({ref:"D"+String(rows.length+1).padStart(2,"0"),w,h,area:cell.coveredAreaMm2});
  });
+ $("cutRows").innerHTML=rows.length?rows.slice(0,8).map(r=>"<tr><td>"+r.ref+"</td><td>"+(format==="600x600"?"600 × 600":"1200 × 600")+"</td><td>"+Math.round(r.w)+" × "+Math.round(r.h)+" mm</td><td>"+fmtArea(r.area)+"</td></tr>").join(""):'<tr><td colspan="4" class="empty">Aucune découpe pour cette géométrie</td></tr>';
 }
 function drawPlan(){
- if(!result)return;
- const c=setupCanvas($("plan"));planCtx=c.ctx;
- const room=handoff.pointsMm,all=[];
- room.forEach(p=>all.push(p));
+ if(!result||!planVisible)return;const c=setupCanvas($("plan")),ctx=c.ctx,room=handoff.pointsMm,all=room.slice();
  result.cells.forEach(cell=>cell.cutShapesWorld.forEach(r=>r.forEach(p=>all.push(p))));
- const t=fit(all,c.w,c.h,30),P=p=>({x:t.ox+p.x*t.scale,y:t.oy-p.y*t.scale});
- planView={t,P,width:c.w,height:c.h};
- planCtx.clearRect(0,0,c.w,c.h);planCtx.fillStyle="#091522";planCtx.fillRect(0,0,c.w,c.h);
- result.cells.forEach(cell=>{
-  cell.cutShapesWorld.forEach(ring=>{
-   if(ring.length<3)return;
-   planCtx.beginPath();ring.forEach((p,i)=>{const q=P(p);if(!i)planCtx.moveTo(q.x,q.y);else planCtx.lineTo(q.x,q.y);});planCtx.closePath();
-   planCtx.fillStyle=cell.status==="full"?"rgba(25,216,238,.28)":"rgba(155,121,255,.36)";
-   planCtx.strokeStyle=cell.status==="full"?"#19d8ee":"#9b79ff";planCtx.lineWidth=1.1;planCtx.fill();planCtx.stroke();
-  });
- });
- const selected=result.cells.find(cell=>cell.id===selectedCellId);
- if(selected){planCtx.save();planCtx.strokeStyle="#ffffff";planCtx.lineWidth=3;planCtx.setLineDash([5,3]);selected.cutShapesWorld.forEach(ring=>{if(ring.length<3)return;planCtx.beginPath();ring.forEach((p,i)=>{const q=P(p);if(!i)planCtx.moveTo(q.x,q.y);else planCtx.lineTo(q.x,q.y);});planCtx.closePath();planCtx.stroke();});planCtx.restore();}
- planCtx.beginPath();room.forEach((p,i)=>{const q=P(p);if(!i)planCtx.moveTo(q.x,q.y);else planCtx.lineTo(q.x,q.y);});planCtx.closePath();
- planCtx.strokeStyle="#f5c96b";planCtx.lineWidth=2.2;planCtx.stroke();
- room.forEach((p,i)=>{
-  const b=room[(i+1)%room.length],a=P(p),z=P(b),lengthMm=Math.hypot(b.x-p.x,b.y-p.y);
-  const label="MUR "+(i+1)+" · "+(lengthMm/1000).toFixed(2)+" m";
-  const mx=(a.x+z.x)/2,my=(a.y+z.y)/2-9;
-  planCtx.font="10px Arial";planCtx.textAlign="center";
-  const tw=planCtx.measureText(label).width+8;
-  planCtx.fillStyle="rgba(8,17,29,.88)";planCtx.fillRect(mx-tw/2,my-10,tw,15);
-  planCtx.fillStyle="#f5c96b";planCtx.fillText(label,mx,my+1);
- });
- room.forEach((p,i)=>{const q=P(p);planCtx.fillStyle="#f5c96b";planCtx.beginPath();planCtx.arc(q.x,q.y,3,0,Math.PI*2);planCtx.fill();planCtx.fillStyle="#fff";planCtx.font="10px Arial";planCtx.textAlign="left";planCtx.fillText("P"+(i+1),q.x+5,q.y-5);});
- drawPerimeterDimensions(room,P,planCtx);
- planCtx.fillStyle="#91a7bf";planCtx.font="10px Arial";planCtx.textAlign="left";planCtx.fillText("Échelle indicative · unités internes en mm",9,c.h-10);
-}
-function pointInRing(point,ring){
- let inside=false;
- for(let i=0,j=ring.length-1;i<ring.length;j=i++){
-  const a=ring[i],b=ring[j];
-  const crosses=((a.y>point.y)!==(b.y>point.y))&&(point.x<(b.x-a.x)*(point.y-a.y)/(b.y-a.y)+a.x);
-  if(crosses)inside=!inside;
- }
- return inside;
-}
-function selectTileAt(clientX,clientY){
- if(!result||!planView)return;
- const rect=$("plan").getBoundingClientRect(),x=clientX-rect.left,y=clientY-rect.top,t=planView.t;
- const world={x:(x-t.ox)/t.scale,y:(t.oy-y)/t.scale};
- const hit=[...result.cells].reverse().find(cell=>cell.cutShapesWorld.some(ring=>pointInRing(world,ring)));
- selectedCellId=hit?hit.id:null;
- drawPlan();renderTileDetail();
-}
-function formatMeasure(mm){
- const unit=handoff&&handoff.unit||"mm";
- if(unit==="cm")return (mm/10).toFixed(1)+" cm";
- if(unit==="m")return (mm/1000).toFixed(3)+" m";
- return mm.toFixed(1)+" mm";
-}
-function toLocal(p){
- const o=result.originMm,a=result.rotationDeg*Math.PI/180,c=Math.cos(a),s=Math.sin(a),x=p.x-o.x,y=p.y-o.y;
- return{x:x*c+y*s,y:-x*s+y*c};
-}
-function renderTileDetail(){
- const box=$("tileDetail");
- if(!box)return;
- const cell=result&&result.cells.find(item=>item.id===selectedCellId);
- if(!cell){box.textContent="Sélectionne une dalle sur le plan pour afficher ses dimensions exactes.";return;}
- const lines=[(cell.status==="full"?"DALLE ENTIÈRE":"DALLE DÉCOUPÉE")+" · "+cell.id];
- if(cell.status==="full"){
-  lines.push("Format : "+formatMeasure(cell.moduleWidthMm)+" × "+formatMeasure(cell.moduleHeightMm));
- }else{
-  const points=cell.cutShapesWorld.flat().map(toLocal),xs=points.map(p=>p.x),ys=points.map(p=>p.y);
-  lines.push("Encombrement maximal : "+formatMeasure(Math.max(...xs)-Math.min(...xs))+" × "+formatMeasure(Math.max(...ys)-Math.min(...ys)));
-  cell.cutShapesWorld.forEach((ring,index)=>{
-   const local=ring.map(toLocal);
-   const edges=local.map((p,i)=>Math.hypot(local[(i+1)%local.length].x-p.x,local[(i+1)%local.length].y-p.y));
-   lines.push("Contour "+(index+1)+" — "+edges.map((v,i)=>"C"+(i+1)+" "+formatMeasure(v)).join(" · "));
-  });
-  lines.push("Longueurs calculées sur le contour réel de découpe.");
- }
- box.textContent=lines.join("\n");
+ const t=fit(all,c.w,c.h,46),P=p=>({x:t.ox+(p.x-t.minX)*t.scale*zoom+(c.w-(t.ox*2+(t.maxX-t.minX)*t.scale*zoom))/2,y:t.oy+(t.maxY-p.y)*t.scale*zoom+(c.h-(t.oy*2+(t.maxY-t.minY)*t.scale*zoom))/2});
+ ctx.clearRect(0,0,c.w,c.h);ctx.fillStyle="#e9edf3";ctx.fillRect(0,0,c.w,c.h);
+ result.cells.forEach(cell=>cell.cutShapesWorld.forEach(ring=>{if(ring.length<3)return;ctx.beginPath();ring.forEach((p,i)=>{const q=P(p);if(!i)ctx.moveTo(q.x,q.y);else ctx.lineTo(q.x,q.y);});ctx.closePath();ctx.fillStyle=cell.status==="full"?"#d4d8df":"#70bdf0";ctx.strokeStyle=cell.status==="full"?"#a4aab4":"#1689d8";ctx.lineWidth=1;ctx.fill();ctx.stroke();}));
+ ctx.beginPath();room.forEach((p,i)=>{const q=P(p);if(!i)ctx.moveTo(q.x,q.y);else ctx.lineTo(q.x,q.y);});ctx.closePath();ctx.strokeStyle="#121a27";ctx.lineWidth=6;ctx.stroke();ctx.strokeStyle="#fff";ctx.lineWidth=1.3;ctx.stroke();
+ const b=bounds(room),left=P({x:b.minX,y:b.minY}),right=P({x:b.maxX,y:b.maxY});
+ ctx.fillStyle="#101b2a";ctx.font="bold 14px Arial";ctx.textAlign="center";ctx.fillText(fmtMm(b.maxX-b.minX),c.w/2,Math.max(20,left.y-20));
+ ctx.save();ctx.translate(Math.max(18,left.x-23),c.h/2);ctx.rotate(-Math.PI/2);ctx.fillText(fmtMm(b.maxY-b.minY),0,0);ctx.restore();
+ room.forEach((p,i)=>{const q=P(p);ctx.fillStyle="#0c1726";ctx.font="bold 11px Arial";ctx.textAlign="center";ctx.fillText("P"+(i+1),q.x,q.y-8);});
 }
 function draw3D(){
- if(!result)return;
- const c=setupCanvas($("view3d")),ctx=c.ctx,room=handoff.pointsMm;
- const iso=p=>({x:p.x-p.y,y:(p.x+p.y)*.42});
- const all=room.slice();
- result.cells.forEach(cell=>cell.cutShapesWorld.forEach(ring=>ring.forEach(p=>all.push(p))));
- const projected=all.map(iso);
- const minX=Math.min(...projected.map(p=>p.x)),maxX=Math.max(...projected.map(p=>p.x));
- const minY=Math.min(...projected.map(p=>p.y)),maxY=Math.max(...projected.map(p=>p.y));
- const pad=Math.max(22,Math.min(42,c.w*.08));
- const scale=Math.min((c.w-pad*2)/Math.max(1,maxX-minX),(c.h-pad*2-12)/Math.max(1,maxY-minY));
- const ox=(c.w-(maxX-minX)*scale)/2-minX*scale;
- const oy=(c.h-(maxY-minY)*scale)/2-minY*scale+3;
- const project=p=>{const q=iso(p);return{x:ox+q.x*scale,y:oy+q.y*scale};};
- ctx.clearRect(0,0,c.w,c.h);
- ctx.fillStyle="#091522";ctx.fillRect(0,0,c.w,c.h);
- // Fond discret : repères visuels, sans suggérer une trame fabricant.
- ctx.strokeStyle="rgba(75,102,130,.13)";ctx.lineWidth=1;
- const step=28;
- for(let x=step/2;x<c.w;x+=step){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,c.h);ctx.stroke();}
- for(let y=step/2;y<c.h;y+=step){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(c.w,y);ctx.stroke();}
- const pieces=[];
- result.cells.forEach((cell,index)=>{
-  cell.cutShapesWorld.forEach(ring=>{
-   if(ring.length<3)return;
-   const top=ring.map(project),depth=top.reduce((s,p)=>s+p.y,0)/top.length;
-   pieces.push({cell,ring,top,depth,index});
-  });
- });
- // Peindre les éléments éloignés avant les éléments proches pour limiter
- // les recouvrements visuels dans la perspective isométrique.
- pieces.sort((a,b)=>a.depth-b.depth||a.index-b.index);
- const thickness=Math.max(3,Math.min(10,scale*170));
- pieces.forEach(piece=>{
-  const {cell,top}=piece;
-  const bottom=top.map(p=>({x:p.x,y:p.y+thickness}));
-  // Faces latérales indicatives des dalles.
-  for(let i=0;i<top.length;i++){
-   const j=(i+1)%top.length;
-   ctx.beginPath();ctx.moveTo(top[i].x,top[i].y);ctx.lineTo(top[j].x,top[j].y);
-   ctx.lineTo(bottom[j].x,bottom[j].y);ctx.lineTo(bottom[i].x,bottom[i].y);ctx.closePath();
-   const shade=(i%2===0)?"#263e58":"#1d3047";
-   ctx.fillStyle=shade;ctx.fill();
-   ctx.strokeStyle="#526d88";ctx.lineWidth=.7;ctx.stroke();
-  }
-  // Surface supérieure différenciée selon dalle entière ou découpée.
-  ctx.beginPath();top.forEach((p,i)=>{if(!i)ctx.moveTo(p.x,p.y);else ctx.lineTo(p.x,p.y);});ctx.closePath();
-  const grad=ctx.createLinearGradient(top[0].x,top[0].y,top[0].x+Math.max(1,scale*cell.moduleWidthMm),top[0].y+Math.max(1,scale*cell.moduleHeightMm*.42));
-  if(cell.status==="full"){grad.addColorStop(0,"#27c8dc");grad.addColorStop(1,"#126b86");}
-  else{grad.addColorStop(0,"#aa8aff");grad.addColorStop(1,"#57458e");}
-  ctx.fillStyle=grad;ctx.fill();
-  ctx.strokeStyle=cell.status==="full"?"#55e5f1":"#c3aaff";ctx.lineWidth=1;ctx.stroke();
-  // Profil T24 de présentation posé sur les lignes de jonction du calepinage.
-  ctx.beginPath();top.forEach((p,i)=>{if(!i)ctx.moveTo(p.x,p.y);else ctx.lineTo(p.x,p.y);});ctx.closePath();
-  ctx.strokeStyle="rgba(205,224,242,.78)";ctx.lineWidth=Math.max(1.1,Math.min(3,scale*22));ctx.stroke();
-  // Reflet léger sur le bord supérieur pour mieux lire les limites.
-  ctx.beginPath();ctx.moveTo(top[0].x,top[0].y);
-  for(let i=1;i<top.length;i++)ctx.lineTo(top[i].x,top[i].y);
-  ctx.closePath();ctx.strokeStyle="rgba(255,255,255,.18)";ctx.lineWidth=.55;ctx.stroke();
- });
- // Contour réel de la pièce, dessiné au premier plan.
- const outline=room.map(project);
- ctx.beginPath();outline.forEach((p,i)=>{if(!i)ctx.moveTo(p.x,p.y);else ctx.lineTo(p.x,p.y);});ctx.closePath();
- ctx.strokeStyle="#f5c96b";ctx.lineWidth=3.2;ctx.stroke();
- // Cornière périphérique métallique : rendu de présentation, sans entraxe fabricant simulé.
- ctx.save();ctx.strokeStyle="#d6b66e";ctx.lineWidth=Math.max(2,Math.min(5,scale*34));ctx.shadowColor="rgba(245,201,107,.28)";ctx.shadowBlur=5;ctx.stroke();ctx.restore();
- ctx.fillStyle="#91a7bf";ctx.font="10px Arial";ctx.textAlign="left";
- ctx.fillText("Rendu visuel du plafond posé",9,c.h-10);
- ctx.textAlign="right";
- ctx.fillStyle="#19d8ee";
- ctx.fillText($("format").value==="600x600"?"Module 600 × 600":$("orientation").value==="room-width"?"1200 mm · largeur de la pièce":"1200 mm · longueur de la pièce",c.w-9,15);
+ if(!result)return;const c=setupCanvas($("view3d")),ctx=c.ctx,room=handoff.pointsMm,origin=room[0],iso=p=>{const x=p.x-origin.x,y=p.y-origin.y;return{x:x-y,y:(x+y)*.42};};
+ const all=room.slice();result.cells.forEach(cell=>cell.cutShapesWorld.forEach(r=>r.forEach(p=>all.push(p))));const projected=all.map(iso),b=bounds(projected),pad=35,scale=Math.max(0,Math.min((c.w-pad*2)/Math.max(1,b.maxX-b.minX),(c.h-pad*2)/Math.max(1,b.maxY-b.minY))),ox=(c.w-(b.maxX-b.minX)*scale)/2-b.minX*scale,oy=(c.h-(b.maxY-b.minY)*scale)/2-b.minY*scale+4,project=p=>{const q=iso(p);return{x:ox+q.x*scale,y:oy+q.y*scale};};
+ ctx.clearRect(0,0,c.w,c.h);const bg=ctx.createLinearGradient(0,0,0,c.h);bg.addColorStop(0,"#dbe3eb");bg.addColorStop(1,"#f7f8fa");ctx.fillStyle=bg;ctx.fillRect(0,0,c.w,c.h);
+ ctx.strokeStyle="rgba(68,95,120,.12)";for(let x=20;x<c.w;x+=32){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,c.h);ctx.stroke();}
+ const pieces=[];result.cells.forEach((cell,index)=>cell.cutShapesWorld.forEach(ring=>{if(ring.length>=3){const top=ring.map(project);pieces.push({cell,top,depth:top.reduce((s,p)=>s+p.y,0)/top.length,index});}}));pieces.sort((a,b)=>a.depth-b.depth||a.index-b.index);
+ const thickness=Math.max(3,Math.min(10,scale*160));
+ pieces.forEach(({cell,top})=>{const bottom=top.map(p=>({x:p.x,y:p.y+thickness}));for(let i=0;i<top.length;i++){const j=(i+1)%top.length;ctx.beginPath();ctx.moveTo(top[i].x,top[i].y);ctx.lineTo(top[j].x,top[j].y);ctx.lineTo(bottom[j].x,bottom[j].y);ctx.lineTo(bottom[i].x,bottom[i].y);ctx.closePath();ctx.fillStyle="#aebbc9";ctx.fill();ctx.strokeStyle="#8294a8";ctx.stroke();}
+ ctx.beginPath();top.forEach((p,i)=>{if(!i)ctx.moveTo(p.x,p.y);else ctx.lineTo(p.x,p.y);});ctx.closePath();const grad=ctx.createLinearGradient(top[0].x,top[0].y,top[0].x+Math.max(1,scale*cell.moduleWidthMm),top[0].y+Math.max(1,scale*cell.moduleHeightMm*.42));if(cell.status==="full"){grad.addColorStop(0,"#f8fafc");grad.addColorStop(1,"#c9d4df");}else{grad.addColorStop(0,"#d8e6f5");grad.addColorStop(1,"#9eb6cc");}ctx.fillStyle=grad;ctx.fill();ctx.strokeStyle="#8799aa";ctx.lineWidth=1;ctx.stroke();});
+ const outline=room.map(project);ctx.beginPath();outline.forEach((p,i)=>{if(!i)ctx.moveTo(p.x,p.y);else ctx.lineTo(p.x,p.y);});ctx.closePath();ctx.strokeStyle="#35495c";ctx.lineWidth=2;ctx.stroke();
+ ctx.fillStyle="#53677b";ctx.font="10px Arial";ctx.textAlign="left";ctx.fillText("Vue volumétrique indicative · même calepinage que le plan 2D",10,c.h-10);
 }
-$("plan").addEventListener("click",event=>selectTileAt(event.clientX,event.clientY));
-$("recalculate").addEventListener("click",calculate);
-$("format").addEventListener("change",calculate);
-$("orientation").addEventListener("change",calculate);
-// La rotation est déduite automatiquement du côté de référence de la pièce.
-$("back").addEventListener("click",()=>{window.location.href="./nova-draw-studio-02.html";});
-$("novaAI").addEventListener("click",()=>{$("novaAiNotice").hidden=!$("novaAiNotice").hidden;});
-let wakeRecognition=null,voiceActive=false;
-function setVoiceStatus(message){$("voiceStatus").textContent=message;}
-function stopWakeRecognition(){
- voiceActive=false;
- if(wakeRecognition){try{wakeRecognition.stop();}catch(e){}}
- $("voiceStart").disabled=false;$("voiceStop").disabled=true;
-}
-$("voiceStart").addEventListener("click",()=>{
- const SpeechRecognition=window.SpeechRecognition||window.webkitSpeechRecognition;
- if(!SpeechRecognition){setVoiceStatus("Reconnaissance vocale indisponible dans ce navigateur ou cette WebView. Le test OK NOVA nécessitera un moteur vocal Android compatible.");return;}
- if(!window.isSecureContext){setVoiceStatus("Microphone refusé : ouvre NOVA depuis une origine sécurisée HTTPS pour autoriser l'écoute.");return;}
- if(voiceActive)return;
- wakeRecognition=new SpeechRecognition();
- wakeRecognition.lang="fr-FR";wakeRecognition.continuous=true;wakeRecognition.interimResults=true;
- wakeRecognition.onstart=()=>{voiceActive=true;$("voiceStart").disabled=true;$("voiceStop").disabled=false;setVoiceStatus("Écoute active. Dis « OK NOVA » pour tester la détection. Aucune commande IA ne sera exécutée.");};
- wakeRecognition.onresult=event=>{
-  let heard="";
-  for(let i=event.resultIndex;i<event.results.length;i++)heard+=" "+event.results[i][0].transcript;
-  if(/\bok\s*nova\b/i.test(heard)){
-   setVoiceStatus("« OK NOVA » détecté ! Détection validée ; assistant IA encore en attente de construction.");
-   try{wakeRecognition.stop();}catch(e){}
-  }
- };
- wakeRecognition.onerror=event=>{setVoiceStatus("Erreur de reconnaissance vocale : "+event.error+". Vérifie l'autorisation du microphone et la compatibilité du navigateur.");stopWakeRecognition();};
- wakeRecognition.onend=()=>{voiceActive=false;$("voiceStart").disabled=false;$("voiceStop").disabled=true;};
- try{wakeRecognition.start();}catch(e){setVoiceStatus("Impossible de démarrer le microphone : "+e.message);stopWakeRecognition();}
-});
-$("voiceStop").addEventListener("click",()=>{stopWakeRecognition();setVoiceStatus("Écoute arrêtée.");});
+function downloadProject(){if(!handoff||!result){status("Aucun résultat à enregistrer.",true);return;}const payload={schema:"NOVA_DRAW_T24_RESULT_V1",project:handoff,result:{format,orientation,rotation,quantities:result.quantities,generatedAt:new Date().toISOString()}};const blob=new Blob([JSON.stringify(payload,null,2)],{type:"application/json"}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="NOVA_T24_"+(roomLabel().replace(/[^a-z0-9_-]+/gi,"_")||"PROJET")+".json";a.click();URL.revokeObjectURL(url);status("Fichier projet JSON exporté. L'enregistrement local durable reste à raccorder.");}
+$("back").onclick=()=>location.href="./nova-draw-studio-02.html";
+$("formatLabel").onclick=()=>$("fmt600").scrollIntoView({behavior:"smooth",block:"center"});
+$("recalculate").onclick=calculate;$("fmt600").onclick=()=>{format="600x600";updateControls();calculate();};$("fmt1200").onclick=()=>{format="1200x600";updateControls();calculate();};
+$("orientLength").onclick=()=>{orientation="long-axis-x";updateControls();calculate();};$("orientWidth").onclick=()=>{orientation="long-axis-y";updateControls();calculate();};
+$("showResults").onclick=()=>$("resultsPanel").scrollIntoView({behavior:"smooth",block:"center"});
+$("zoomIn").onclick=()=>{zoom=Math.min(zoom*1.2,3);$("zoomRead").textContent=Math.round(zoom*100)+" %";drawPlan();};
+$("zoomOut").onclick=()=>{zoom=Math.max(zoom/1.2,.3);$("zoomRead").textContent=Math.round(zoom*100)+" %";drawPlan();};
+$("fitPlan").onclick=()=>{zoom=1;$("zoomRead").textContent="100 %";drawPlan();};$("undoView").onclick=$("fitPlan").onclick;$("redoView").onclick=$("fitPlan").onclick;
+$("layers").onclick=()=>{planVisible=!planVisible;drawPlan();status(planVisible?"Calepinage affiché.":"Calepinage masqué.");};
+$("tab2d").onclick=()=>{$("tab2d").classList.add("active");$("tab3d").classList.remove("active");$("plan").parentElement.style.outline="2px solid #0b9df0";$("view3d").parentElement.style.outline="none";};
+$("tab3d").onclick=()=>{$("tab3d").classList.add("active");$("tab2d").classList.remove("active");$("view3d").parentElement.style.outline="2px solid #0b9df0";$("plan").parentElement.style.outline="none";};
+$("expand3d").onclick=()=>$("view3d").parentElement.requestFullscreen?.();
+$("print").onclick=()=>window.print();$("save").onclick=downloadProject;
 window.addEventListener("resize",()=>{if(result){drawPlan();draw3D();}});
 loadHandoff();
 })();
