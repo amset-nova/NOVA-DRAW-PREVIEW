@@ -323,7 +323,7 @@ function pointSegmentDistance(p,a,b){
 function lineIntersection(a,b,c,d){
  const den=(b.x-a.x)*(d.y-c.y)-(b.y-a.y)*(d.x-c.x);
  if(Math.abs(den)<1e-9)return null;
- const t=((c.x-a.x)*(d.y-c.y)-(c.y-a.y)*(d.x-a.x))/den;
+ const t=((c.x-a.x)*(d.y-c.y)-(c.y-a.y)*(d.x-c.x))/den;
  const u=((c.x-a.x)*(b.y-a.y)-(c.y-a.y)*(b.x-a.x))/den;
  return t>=0&&t<=1&&u>=0&&u<=1?{x:a.x+t*(b.x-a.x),y:a.y+t*(b.y-a.y)}:null;
 }
