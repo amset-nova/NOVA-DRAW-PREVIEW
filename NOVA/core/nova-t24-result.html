@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>NOVA CALepinage T24 — Résultat</title>
+<style>
+:root{--bg:#08111d;--panel:#101d2c;--line:#29415b;--txt:#eaf3ff;--muted:#91a7bf;--cyan:#19d8ee;--violet:#9b79ff;--green:#42dfa0;--amber:#f5c96b;--red:#ff667c}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--txt);font-family:Arial,sans-serif}
+header{padding:15px 16px;background:#0d1928;border-bottom:1px solid var(--line)}
+header h1{font-size:18px;margin:0 0 5px}
+header small{color:var(--cyan);font-size:11px;letter-spacing:1px}
+main{max-width:1180px;margin:auto;padding:12px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:11px;padding:12px;margin-bottom:12px;min-width:0}
+h2{font-size:13px;color:var(--cyan);letter-spacing:.5px;margin:0 0 11px}
+p{font-size:12px;color:var(--muted);line-height:1.55}
+.row{display:flex;gap:9px;flex-wrap:wrap;align-items:end}
+.field{flex:1;min-width:135px}
+label{display:block;color:var(--muted);font-size:11px;margin:0 0 5px}
+input,select,button{font:inherit;color:var(--txt);background:#0a1523;border:1px solid var(--line);border-radius:7px;padding:10px;width:100%;min-height:40px}
+button{font-weight:bold;cursor:pointer;width:auto;background:#142438}
+button.primary{border-color:var(--cyan);color:var(--cyan);background:#123044}
+button.secondary{color:#c4d2e3}
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.toolbar button{flex:1}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.stat{background:#0a1523;border:1px solid var(--line);border-radius:8px;padding:10px;min-width:0}
+.stat span{display:block;color:var(--muted);font-size:10px;line-height:1.4}
+.stat strong{display:block;color:var(--cyan);font-size:18px;margin-top:5px;overflow-wrap:anywhere}
+.canvasWrap{width:100%;height:390px;background:#091522;border:1px solid #20354b;border-radius:8px;overflow:hidden}
+canvas{display:block;width:100%;height:100%}
+.legend{display:flex;gap:13px;flex-wrap:wrap;margin-top:9px;color:var(--muted);font-size:11px}
+.dot{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:5px}
+#status{font-size:12px;line-height:1.5;color:var(--green);margin-top:9px;overflow-wrap:anywhere}
+#status.error{color:var(--red)}
+.warning{border-left:3px solid var(--amber);padding:8px 10px;background:#171d26;color:#d9c99f;font-size:11px;line-height:1.5;margin-top:9px}
+.tile-detail{margin-top:10px;padding:11px;background:#0a1523;border:1px solid #29415b;border-radius:8px;color:var(--txt);font-size:12px;line-height:1.65;white-space:pre-line}
+#plan{cursor:pointer;touch-action:pan-y}
+.footer{text-align:center;color:#71869e;font-size:10px;padding:8px 0 18px}
+@media(min-width:850px){.visuals{display:grid;grid-template-columns:1.15fr .85fr;gap:12px}.visuals .panel{margin-bottom:0}.canvasWrap{height:470px}}
+@media(max-width:500px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.canvasWrap{height:330px}header h1{font-size:16px}}
+</style>
+</head>
+<body>
+<header>
+<h1>NOVA CALepinage T24 <small>ÉCRAN DE RÉSULTAT</small></h1>
+<div style="color:var(--muted);font-size:11px">Plan d'implantation · Découpes · Visualisation du plafond</div>
+</header>
+<main>
+<section class="panel">
+<h2>CONFIGURATION DU CALEPINAGE</h2>
+<div class="row">
+<div class="field"><label>Format de dalle</label><select id="format"><option value="1200x600">1200 × 600 mm</option><option value="600x600">600 × 600 mm</option></select></div>
+<div class="field"><label>Orientation du côté de 1200 mm</label><select id="orientation"><option value="room-length">1200 mm dans le sens de la longueur de la pièce</option><option value="room-width">1200 mm dans le sens de la largeur de la pièce</option></select></div>
+<p style="flex-basis:100%;margin:0">Règle NOVA : longueur = côté le plus long du contour ; largeur = côté le plus court. L’orientation est calculée automatiquement.</p>
+</div>
+<div class="toolbar">
+<button id="recalculate" class="primary">RECALCULER LE CALEPINAGE</button>
+<button id="back" class="secondary">← RETOUR AU DESSIN</button>
+<button id="novaAI" class="secondary" type="button">✦ NOVA IA</button>
+</div>
+<div id="status">Récupération de la géométrie…</div>
+<div id="novaAiNotice" class="tile-detail" hidden>IA métier : en attente de construction et de validation du code avec Fefe. La détection vocale « OK NOVA » peut être testée séparément ; aucune réponse IA ni action sur le plan n’est encore connectée.</div>
+<div class="tile-detail" id="voicePanel"><strong>COMMANDE VOCALE — TEST DE DÉTECTION</strong><p id="voiceStatus" aria-live="polite">Micro désactivé. Appuie sur Activer pour autoriser l’écoute de « OK NOVA ».</p><button id="voiceStart" class="secondary" type="button">Activer « OK NOVA »</button> <button id="voiceStop" class="secondary" type="button" disabled>Arrêter l’écoute</button></div>
+</section>
+<section class="panel">
+<h2>QUANTITATIFS — PRÉ-IMPLANTATION</h2>
+<div class="stats">
+<div class="stat"><span>Positions de modules</span><strong id="positions">—</strong></div>
+<div class="stat"><span>Dalles entières</span><strong id="full">—</strong></div>
+<div class="stat"><span>Dalles à découper</span><strong id="cut">—</strong></div>
+<div class="stat"><span>Surface de la pièce</span><strong id="area">—</strong></div>
+</div>
+</section>
+<div class="visuals">
+<section class="panel">
+<h2>PLAN 2D — CALEPINAGE ET DÉCOUPES</h2>
+<div class="canvasWrap"><canvas id="plan"></canvas></div>
+<div id="tileDetail" class="tile-detail" aria-live="polite">Sélectionne une dalle sur le plan pour afficher ses dimensions exactes.</div>
+<div class="legend"><span><i class="dot" style="background:#19d8ee"></i>Dalle entière</span><span><i class="dot" style="background:#9b79ff"></i>Dalle découpée</span><span><i class="dot" style="background:#f5c96b"></i>Contour pièce</span></div>
+</section>
+<section class="panel">
+<h2>RENDU 3D — PLAFOND POSÉ</h2>
+<div class="canvasWrap"><canvas id="view3d"></canvas></div>
+<p>Rendu visuel du plafond posé, calculé à partir du même calepinage 2D. Cette vue est destinée à la présentation du résultat et n’est pas manipulable.</p>
+</section>
+</div>
+<section class="panel">
+<h2>CONTRÔLES ET LIMITES DE VALIDATION</h2>
+<div id="validation" style="font-size:12px;line-height:1.8;color:var(--muted)">En attente du calcul.</div>
+<div class="warning">Ce résultat concerne la pré-implantation géométrique des dalles. L'ossature T24, les suspentes, les fixations, les charges et les profils de rive restent à calculer selon la documentation du fabricant choisi. Aucun entraxe fabricant n'est supposé ici.</div>
+</section>
+<div class="footer">NOVA BTP · NOVA DRAW · MODULE T24</div>
+</main>
+<script src="./nova-geometry.js"></script>
+<script src="./nova-ceiling-t24.js"></script>
+<script>
+(function(){
+"use strict";
+const $=id=>document.getElementById(id);
+const KEY="NOVA_DRAW_T24_HANDOFF_V1";
+let handoff=null,result=null;
+let planCtx=null,viewCtx=null,planView=null,selectedCellId=null;
+function setStatus(message,error){$("status").textContent=message;$("status").classList.toggle("error",!!error);}
+function loadHandoff(){
+ try{
+  const raw=sessionStorage.getItem(KEY);
+  if(!raw)throw new Error("Aucune géométrie reçue. Retourne au dessin et valide une pièce.");
+  const data=JSON.parse(raw);
+  if(!data||data.schemaVersion!==1||!Array.isArray(data.pointsMm)||data.pointsMm.length<3)throw new Error("Le transfert de géométrie est incomplet ou incompatible.");
+  handoff=data;
+  $("format").value=data.moduleFormat==="600x600"?"600x600":"1200x600";
+  $("orientation").value="room-length";
+  calculate();
+ }catch(e){setStatus(e.message,true);}
+}
+function roomSideDirections(){
+ const points=handoff.pointsMm,edges=[];
+ for(let i=0;i<points.length;i++){
+  const a=points[i],b=points[(i+1)%points.length],dx=b.x-a.x,dy=b.y-a.y;
+  edges.push({length:Math.hypot(dx,dy),angle:Math.atan2(dy,dx)*180/Math.PI});
+ }
+ return{longest:edges.reduce((a,b)=>b.length>a.length?b:a),shortest:edges.reduce((a,b)=>b.length<a.length?b:a)};
+}
+function options(){
+ const f=$("format").value,orientation=$("orientation").value,sides=roomSideDirections();
+ const reference=f==="600x600"?sides.longest:(orientation==="room-width"?sides.shortest:sides.longest);
+ return{moduleWidthMm:f==="600x600"?600:1200,moduleHeightMm:600,tileOrientation:f==="600x600"?"square":"long-axis-x",rotationDeg:reference.angle,edgeMode:"balanced"};
+}
+function calculate(){
+ try{
+  if(!handoff)throw new Error("Aucune pièce à calculer.");
+  if(!window.NOVA_GEOMETRY||!window.NOVA_CEILING_T24)throw new Error("Moteur géométrique ou moteur T24 introuvable.");
+  result=window.NOVA_CEILING_T24.calculateModuleGrid(handoff.pointsMm,options());
+  selectedCellId=null;
+  $("positions").textContent=result.quantities.modulePositions;
+  $("full").textContent=result.quantities.fullModules;
+  $("cut").textContent=result.quantities.cutModules;
+  $("area").textContent=(result.quantities.roomAreaMm2/1000000).toFixed(2)+" m²";
+  $("validation").innerHTML=
+   "Contour pièce : <b style='color:var(--green)'>validé</b><br>"+
+   "Triangulation : <b style='color:var(--green)'>validée</b><br>"+
+   "Intersection des modules : <b style='color:var(--green)'>contrôlée par surface</b><br>"+
+   "Sens de pose : <b style='color:var(--cyan)'>"+($("format").value==="600x600"?"Dalles carrées 600 × 600":$("orientation").value==="room-width"?"1200 mm dans le sens de la largeur":"1200 mm dans le sens de la longueur")+"</b><br>"+
+   "Ossature / suspentes / charges : <b style='color:var(--amber)'>non calculées — règles fabricant requises</b>";
+  setStatus("Calepinage calculé pour « "+(handoff.projectName||"Pièce")+". Les vues 2D et 3D utilisent le même résultat.");
+  drawPlan();draw3D();renderTileDetail();
+ }catch(e){result=null;setStatus(e.message,true);$("validation").textContent="Calcul non disponible.";}
+}
+function setupCanvas(canvas){
+ const r=canvas.getBoundingClientRect(),dpr=window.devicePixelRatio||1;
+ canvas.width=Math.max(1,Math.round(r.width*dpr));canvas.height=Math.max(1,Math.round(r.height*dpr));
+ const c=canvas.getContext("2d");c.setTransform(dpr,0,0,dpr,0,0);return{ctx:c,w:r.width,h:r.height};
+}
+function fit(points,w,h,pad){
+ const xs=points.map(p=>p.x),ys=points.map(p=>p.y);
+ const minX=Math.min.apply(null,xs),maxX=Math.max.apply(null,xs),minY=Math.min.apply(null,ys),maxY=Math.max.apply(null,ys);
+ const scale=Math.min((w-2*pad)/Math.max(1,maxX-minX),(h-2*pad)/Math.max(1,maxY-minY));
+ return{minX,minY,maxX,maxY,scale,ox:(w-(maxX-minX)*scale)/2-minX*scale,oy:(h-(maxY-minY)*scale)/2+maxY*scale};
+}
+function drawPerimeterDimensions(room,P,ctx){
+ const screen=room.map(P);let signed=0;
+ screen.forEach((p,i)=>{const q=screen[(i+1)%screen.length];signed+=p.x*q.y-q.x*p.y;});
+ const outwardSign=signed>=0?-1:1;
+ screen.forEach((a,i)=>{
+  const b=screen[(i+1)%screen.length],dx=b.x-a.x,dy=b.y-a.y,len=Math.hypot(dx,dy);
+  if(len<18)return;
+  const nx=outwardSign*(-dy/len),ny=outwardSign*(dx/len),offset=22;
+  const p={x:a.x+nx*offset,y:a.y+ny*offset},q={x:b.x+nx*offset,y:b.y+ny*offset};
+  ctx.save();ctx.strokeStyle="#f5c96b";ctx.fillStyle="#f5c96b";ctx.lineWidth=.85;
+  ctx.setLineDash([3,3]);ctx.beginPath();ctx.moveTo(a.x+nx*5,a.y+ny*5);ctx.lineTo(p.x,p.y);ctx.moveTo(b.x+nx*5,b.y+ny*5);ctx.lineTo(q.x,q.y);ctx.stroke();ctx.setLineDash([]);
+  ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(q.x,q.y);ctx.stroke();
+  const mx=(p.x+q.x)/2,my=(p.y+q.y)/2,label="PORTEUR · "+formatMeasure(Math.hypot(room[(i+1)%room.length].x-room[i].x,room[(i+1)%room.length].y-room[i].y));
+  ctx.font="bold 9px Arial";ctx.textAlign="center";ctx.textBaseline="middle";
+  const tw=ctx.measureText(label).width+8;ctx.fillStyle="rgba(8,17,29,.94)";ctx.fillRect(mx-tw/2,my-8,tw,16);
+  ctx.fillStyle="#f5c96b";ctx.fillText(label,mx,my);ctx.restore();
+ });
+}
+function drawPlan(){
+ if(!result)return;
+ const c=setupCanvas($("plan"));planCtx=c.ctx;
+ const room=handoff.pointsMm,all=[];
+ room.forEach(p=>all.push(p));
+ result.cells.forEach(cell=>cell.cutShapesWorld.forEach(r=>r.forEach(p=>all.push(p))));
+ const t=fit(all,c.w,c.h,30),P=p=>({x:t.ox+p.x*t.scale,y:t.oy-p.y*t.scale});
+ planView={t,P,width:c.w,height:c.h};
+ planCtx.clearRect(0,0,c.w,c.h);planCtx.fillStyle="#091522";planCtx.fillRect(0,0,c.w,c.h);
+ result.cells.forEach(cell=>{
+  cell.cutShapesWorld.forEach(ring=>{
+   if(ring.length<3)return;
+   planCtx.beginPath();ring.forEach((p,i)=>{const q=P(p);if(!i)planCtx.moveTo(q.x,q.y);else planCtx.lineTo(q.x,q.y);});planCtx.closePath();
+   planCtx.fillStyle=cell.status==="full"?"rgba(25,216,238,.28)":"rgba(155,121,255,.36)";
+   planCtx.strokeStyle=cell.status==="full"?"#19d8ee":"#9b79ff";planCtx.lineWidth=1.1;planCtx.fill();planCtx.stroke();
+  });
+ });
+ const selected=result.cells.find(cell=>cell.id===selectedCellId);
+ if(selected){planCtx.save();planCtx.strokeStyle="#ffffff";planCtx.lineWidth=3;planCtx.setLineDash([5,3]);selected.cutShapesWorld.forEach(ring=>{if(ring.length<3)return;planCtx.beginPath();ring.forEach((p,i)=>{const q=P(p);if(!i)planCtx.moveTo(q.x,q.y);else planCtx.lineTo(q.x,q.y);});planCtx.closePath();planCtx.stroke();});planCtx.restore();}
+ planCtx.beginPath();room.forEach((p,i)=>{const q=P(p);if(!i)planCtx.moveTo(q.x,q.y);else planCtx.lineTo(q.x,q.y);});planCtx.closePath();
+ planCtx.strokeStyle="#f5c96b";planCtx.lineWidth=2.2;planCtx.stroke();
+ room.forEach((p,i)=>{
+  const b=room[(i+1)%room.length],a=P(p),z=P(b),lengthMm=Math.hypot(b.x-p.x,b.y-p.y);
+  const label="MUR "+(i+1)+" · "+(lengthMm/1000).toFixed(2)+" m";
+  const mx=(a.x+z.x)/2,my=(a.y+z.y)/2-9;
+  planCtx.font="10px Arial";planCtx.textAlign="center";
+  const tw=planCtx.measureText(label).width+8;
+  planCtx.fillStyle="rgba(8,17,29,.88)";planCtx.fillRect(mx-tw/2,my-10,tw,15);
+  planCtx.fillStyle="#f5c96b";planCtx.fillText(label,mx,my+1);
+ });
+ room.forEach((p,i)=>{const q=P(p);planCtx.fillStyle="#f5c96b";planCtx.beginPath();planCtx.arc(q.x,q.y,3,0,Math.PI*2);planCtx.fill();planCtx.fillStyle="#fff";planCtx.font="10px Arial";planCtx.textAlign="left";planCtx.fillText("P"+(i+1),q.x+5,q.y-5);});
+ drawPerimeterDimensions(room,P,planCtx);
+ planCtx.fillStyle="#91a7bf";planCtx.font="10px Arial";planCtx.textAlign="left";planCtx.fillText("Échelle indicative · unités internes en mm",9,c.h-10);
+}
+function pointInRing(point,ring){
+ let inside=false;
+ for(let i=0,j=ring.length-1;i<ring.length;j=i++){
+  const a=ring[i],b=ring[j];
+  const crosses=((a.y>point.y)!==(b.y>point.y))&&(point.x<(b.x-a.x)*(point.y-a.y)/(b.y-a.y)+a.x);
+  if(crosses)inside=!inside;
+ }
+ return inside;
+}
+function selectTileAt(clientX,clientY){
+ if(!result||!planView)return;
+ const rect=$("plan").getBoundingClientRect(),x=clientX-rect.left,y=clientY-rect.top,t=planView.t;
+ const world={x:(x-t.ox)/t.scale,y:(t.oy-y)/t.scale};
+ const hit=[...result.cells].reverse().find(cell=>cell.cutShapesWorld.some(ring=>pointInRing(world,ring)));
+ selectedCellId=hit?hit.id:null;
+ drawPlan();renderTileDetail();
+}
+function formatMeasure(mm){
+ const unit=handoff&&handoff.unit||"mm";
+ if(unit==="cm")return (mm/10).toFixed(1)+" cm";
+ if(unit==="m")return (mm/1000).toFixed(3)+" m";
+ return mm.toFixed(1)+" mm";
+}
+function toLocal(p){
+ const o=result.originMm,a=result.rotationDeg*Math.PI/180,c=Math.cos(a),s=Math.sin(a),x=p.x-o.x,y=p.y-o.y;
+ return{x:x*c+y*s,y:-x*s+y*c};
+}
+function renderTileDetail(){
+ const box=$("tileDetail");
+ if(!box)return;
+ const cell=result&&result.cells.find(item=>item.id===selectedCellId);
+ if(!cell){box.textContent="Sélectionne une dalle sur le plan pour afficher ses dimensions exactes.";return;}
+ const lines=[(cell.status==="full"?"DALLE ENTIÈRE":"DALLE DÉCOUPÉE")+" · "+cell.id];
+ if(cell.status==="full"){
+  lines.push("Format : "+formatMeasure(cell.moduleWidthMm)+" × "+formatMeasure(cell.moduleHeightMm));
+ }else{
+  const points=cell.cutShapesWorld.flat().map(toLocal),xs=points.map(p=>p.x),ys=points.map(p=>p.y);
+  lines.push("Encombrement maximal : "+formatMeasure(Math.max(...xs)-Math.min(...xs))+" × "+formatMeasure(Math.max(...ys)-Math.min(...ys)));
+  cell.cutShapesWorld.forEach((ring,index)=>{
+   const local=ring.map(toLocal);
+   const edges=local.map((p,i)=>Math.hypot(local[(i+1)%local.length].x-p.x,local[(i+1)%local.length].y-p.y));
+   lines.push("Contour "+(index+1)+" — "+edges.map((v,i)=>"C"+(i+1)+" "+formatMeasure(v)).join(" · "));
+  });
+  lines.push("Longueurs calculées sur le contour réel de découpe.");
+ }
+ box.textContent=lines.join("\n");
+}
+function draw3D(){
+ if(!result)return;
+ const c=setupCanvas($("view3d")),ctx=c.ctx,room=handoff.pointsMm;
+ const iso=p=>({x:p.x-p.y,y:(p.x+p.y)*.42});
+ const all=room.slice();
+ result.cells.forEach(cell=>cell.cutShapesWorld.forEach(ring=>ring.forEach(p=>all.push(p))));
+ const projected=all.map(iso);
+ const minX=Math.min(...projected.map(p=>p.x)),maxX=Math.max(...projected.map(p=>p.x));
+ const minY=Math.min(...projected.map(p=>p.y)),maxY=Math.max(...projected.map(p=>p.y));
+ const pad=Math.max(22,Math.min(42,c.w*.08));
+ const scale=Math.min((c.w-pad*2)/Math.max(1,maxX-minX),(c.h-pad*2-12)/Math.max(1,maxY-minY));
+ const ox=(c.w-(maxX-minX)*scale)/2-minX*scale;
+ const oy=(c.h-(maxY-minY)*scale)/2-minY*scale+3;
+ const project=p=>{const q=iso(p);return{x:ox+q.x*scale,y:oy+q.y*scale};};
+ ctx.clearRect(0,0,c.w,c.h);
+ ctx.fillStyle="#091522";ctx.fillRect(0,0,c.w,c.h);
+ // Fond discret : repères visuels, sans suggérer une trame fabricant.
+ ctx.strokeStyle="rgba(75,102,130,.13)";ctx.lineWidth=1;
+ const step=28;
+ for(let x=step/2;x<c.w;x+=step){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,c.h);ctx.stroke();}
+ for(let y=step/2;y<c.h;y+=step){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(c.w,y);ctx.stroke();}
+ const pieces=[];
+ result.cells.forEach((cell,index)=>{
+  cell.cutShapesWorld.forEach(ring=>{
+   if(ring.length<3)return;
+   const top=ring.map(project),depth=top.reduce((s,p)=>s+p.y,0)/top.length;
+   pieces.push({cell,ring,top,depth,index});
+  });
+ });
+ // Peindre les éléments éloignés avant les éléments proches pour limiter
+ // les recouvrements visuels dans la perspective isométrique.
+ pieces.sort((a,b)=>a.depth-b.depth||a.index-b.index);
+ const thickness=Math.max(3,Math.min(10,scale*170));
+ pieces.forEach(piece=>{
+  const {cell,top}=piece;
+  const bottom=top.map(p=>({x:p.x,y:p.y+thickness}));
+  // Faces latérales indicatives des dalles.
+  for(let i=0;i<top.length;i++){
+   const j=(i+1)%top.length;
+   ctx.beginPath();ctx.moveTo(top[i].x,top[i].y);ctx.lineTo(top[j].x,top[j].y);
+   ctx.lineTo(bottom[j].x,bottom[j].y);ctx.lineTo(bottom[i].x,bottom[i].y);ctx.closePath();
+   const shade=(i%2===0)?"#263e58":"#1d3047";
+   ctx.fillStyle=shade;ctx.fill();
+   ctx.strokeStyle="#526d88";ctx.lineWidth=.7;ctx.stroke();
+  }
+  // Surface supérieure différenciée selon dalle entière ou découpée.
+  ctx.beginPath();top.forEach((p,i)=>{if(!i)ctx.moveTo(p.x,p.y);else ctx.lineTo(p.x,p.y);});ctx.closePath();
+  const grad=ctx.createLinearGradient(top[0].x,top[0].y,top[0].x+Math.max(1,scale*cell.moduleWidthMm),top[0].y+Math.max(1,scale*cell.moduleHeightMm*.42));
+  if(cell.status==="full"){grad.addColorStop(0,"#27c8dc");grad.addColorStop(1,"#126b86");}
+  else{grad.addColorStop(0,"#aa8aff");grad.addColorStop(1,"#57458e");}
+  ctx.fillStyle=grad;ctx.fill();
+  ctx.strokeStyle=cell.status==="full"?"#55e5f1":"#c3aaff";ctx.lineWidth=1;ctx.stroke();
+  // Profil T24 de présentation posé sur les lignes de jonction du calepinage.
+  ctx.beginPath();top.forEach((p,i)=>{if(!i)ctx.moveTo(p.x,p.y);else ctx.lineTo(p.x,p.y);});ctx.closePath();
+  ctx.strokeStyle="rgba(205,224,242,.78)";ctx.lineWidth=Math.max(1.1,Math.min(3,scale*22));ctx.stroke();
+  // Reflet léger sur le bord supérieur pour mieux lire les limites.
+  ctx.beginPath();ctx.moveTo(top[0].x,top[0].y);
+  for(let i=1;i<top.length;i++)ctx.lineTo(top[i].x,top[i].y);
+  ctx.closePath();ctx.strokeStyle="rgba(255,255,255,.18)";ctx.lineWidth=.55;ctx.stroke();
+ });
+ // Contour réel de la pièce, dessiné au premier plan.
+ const outline=room.map(project);
+ ctx.beginPath();outline.forEach((p,i)=>{if(!i)ctx.moveTo(p.x,p.y);else ctx.lineTo(p.x,p.y);});ctx.closePath();
+ ctx.strokeStyle="#f5c96b";ctx.lineWidth=3.2;ctx.stroke();
+ // Cornière périphérique métallique : rendu de présentation, sans entraxe fabricant simulé.
+ ctx.save();ctx.strokeStyle="#d6b66e";ctx.lineWidth=Math.max(2,Math.min(5,scale*34));ctx.shadowColor="rgba(245,201,107,.28)";ctx.shadowBlur=5;ctx.stroke();ctx.restore();
+ ctx.fillStyle="#91a7bf";ctx.font="10px Arial";ctx.textAlign="left";
+ ctx.fillText("Rendu visuel du plafond posé",9,c.h-10);
+ ctx.textAlign="right";
+ ctx.fillStyle="#19d8ee";
+ ctx.fillText($("format").value==="600x600"?"Module 600 × 600":$("orientation").value==="room-width"?"1200 mm · largeur de la pièce":"1200 mm · longueur de la pièce",c.w-9,15);
+}
+$("plan").addEventListener("click",event=>selectTileAt(event.clientX,event.clientY));
+$("recalculate").addEventListener("click",calculate);
+$("format").addEventListener("change",calculate);
+$("orientation").addEventListener("change",calculate);
+// La rotation est déduite automatiquement du côté de référence de la pièce.
+$("back").addEventListener("click",()=>{window.location.href="./nova-draw-studio-02.html";});
+$("novaAI").addEventListener("click",()=>{$("novaAiNotice").hidden=!$("novaAiNotice").hidden;});
+let wakeRecognition=null,voiceActive=false;
+function setVoiceStatus(message){$("voiceStatus").textContent=message;}
+function stopWakeRecognition(){
+ voiceActive=false;
+ if(wakeRecognition){try{wakeRecognition.stop();}catch(e){}}
+ $("voiceStart").disabled=false;$("voiceStop").disabled=true;
+}
+$("voiceStart").addEventListener("click",()=>{
+ const SpeechRecognition=window.SpeechRecognition||window.webkitSpeechRecognition;
+ if(!SpeechRecognition){setVoiceStatus("Reconnaissance vocale indisponible dans ce navigateur ou cette WebView. Le test OK NOVA nécessitera un moteur vocal Android compatible.");return;}
+ if(!window.isSecureContext){setVoiceStatus("Microphone refusé : ouvre NOVA depuis une origine sécurisée HTTPS pour autoriser l'écoute.");return;}
+ if(voiceActive)return;
+ wakeRecognition=new SpeechRecognition();
+ wakeRecognition.lang="fr-FR";wakeRecognition.continuous=true;wakeRecognition.interimResults=true;
+ wakeRecognition.onstart=()=>{voiceActive=true;$("voiceStart").disabled=true;$("voiceStop").disabled=false;setVoiceStatus("Écoute active. Dis « OK NOVA » pour tester la détection. Aucune commande IA ne sera exécutée.");};
+ wakeRecognition.onresult=event=>{
+  let heard="";
+  for(let i=event.resultIndex;i<event.results.length;i++)heard+=" "+event.results[i][0].transcript;
+  if(/\bok\s*nova\b/i.test(heard)){
+   setVoiceStatus("« OK NOVA » détecté ! Détection validée ; assistant IA encore en attente de construction.");
+   try{wakeRecognition.stop();}catch(e){}
+  }
+ };
+ wakeRecognition.onerror=event=>{setVoiceStatus("Erreur de reconnaissance vocale : "+event.error+". Vérifie l'autorisation du microphone et la compatibilité du navigateur.");stopWakeRecognition();};
+ wakeRecognition.onend=()=>{voiceActive=false;$("voiceStart").disabled=false;$("voiceStop").disabled=true;};
+ try{wakeRecognition.start();}catch(e){setVoiceStatus("Impossible de démarrer le microphone : "+e.message);stopWakeRecognition();}
+});
+$("voiceStop").addEventListener("click",()=>{stopWakeRecognition();setVoiceStatus("Écoute arrêtée.");});
+window.addEventListener("resize",()=>{if(result){drawPlan();draw3D();}});
+loadHandoff();
+})();
+</script>
+</body>
+</html>
