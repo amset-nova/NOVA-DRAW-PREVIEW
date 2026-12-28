@@ -327,7 +327,7 @@ function lineIntersection(a,b,c,d){
  const u=((c.x-a.x)*(b.y-a.y)-(c.y-a.y)*(b.x-a.x))/den;
  return t>=0&&t<=1&&u>=0&&u<=1?{x:a.x+t*(b.x-a.x),y:a.y+t*(b.y-a.y)}:null;
 }
-function getSnapCandidate(world){
+function getSnapCandidate(world,excludeIndex){
  if(!snap)return {point:world,kind:"Libre"};
  const candidates=[],cursor=worldToScreen(world);
  const add=(q,kind)=>{
@@ -335,10 +335,12 @@ function getSnapCandidate(world){
   const p=worldToScreen(q),d=Math.hypot(p.x-cursor.x,p.y-cursor.y);
   if(d<=15)candidates.push({point:{x:q.x,y:q.y},kind,distancePx:d});
  };
- points.forEach((p,i)=>add(p,"Sommet P"+(i+1)));
+ points.forEach((p,i)=>{if(i!==excludeIndex)add(p,"Sommet P"+(i+1));});
  const count=closed?points.length:Math.max(0,points.length-1);
  for(let i=0;i<count;i++){
-  const a=points[i],b=points[(i+1)%points.length];
+  const next=(i+1)%points.length;
+  if(i===excludeIndex||next===excludeIndex)continue;
+  const a=points[i],b=points[next];
   add({x:(a.x+b.x)/2,y:(a.y+b.y)/2},"Milieu MUR "+(i+1));
   add(pointSegmentDistance(world,a,b).point,"Perpendiculaire MUR "+(i+1));
   if(points.length){
@@ -425,7 +427,7 @@ canvas.addEventListener("pointermove",e=>{
  if(gesture.action==="pending"&&gesture.moved){gesture.action="pan";panning=true;}
  if(gesture.action==="pan"){ox+=p.x-gesture.last.x;oy+=p.y-gesture.last.y;gesture.last=p;last=p;render();return;}
  if(gesture.action==="vertex"&&selected>=0){
-  const snapped=getSnapCandidate(screenToWorld(p.x,p.y));
+  const snapped=getSnapCandidate(screenToWorld(p.x,p.y),selected);
   points[selected]={x:snapped.point.x,y:snapped.point.y};snapPreview=snapped;
   closed=false;selectedWall=-1;parametricRoom=null;render();return;
  }
@@ -439,8 +441,12 @@ function finishGesture(e){
  dragging=false;panning=false;last=null;snapPreview=null;gesture=null;activePointerId=null;render();
 }
 canvas.addEventListener("pointerup",finishGesture);
-canvas.addEventListener("pointercancel",finishGesture);
-canvas.addEventListener("lostpointercapture",finishGesture);
+function cancelGesture(e){
+ if(activePointerId!==null&&e.pointerId!==activePointerId)return;
+ dragging=false;panning=false;last=null;snapPreview=null;gesture=null;activePointerId=null;render();
+}
+canvas.addEventListener("pointercancel",cancelGesture);
+canvas.addEventListener("lostpointercapture",cancelGesture);
 canvas.addEventListener("contextmenu",e=>e.preventDefault());
 
 $("modeDraw").onclick=()=>{
